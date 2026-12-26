@@ -2,2918 +2,2018 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>鹈鹕骑车记 · Pelican Seaside Cruiser Animation Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>青理黄岛校区 · 今天吃什么手账转盘</title>
   <style>
     :root {
-      --bg-page: #0d1724;
-      --bg-panel: rgba(17, 29, 45, 0.84);
-      --bg-chip: rgba(255, 255, 255, 0.07);
-      --bg-chip-hover: rgba(255, 255, 255, 0.14);
-      --accent: #38bdf8;
-      --accent-warm: #fb923c;
-      --border: rgba(255, 255, 255, 0.12);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.6);
+      --bg-paper: #FAF5EB;
+      --bg-card: #FFFDF8;
+      --bg-card-soft: #F5EFE2;
+      --ink-main: #3B2D24;
+      --ink-sub: #7C6859;
+      --ink-light: #A59384;
+      --border-warm: #E6D9C7;
+      --border-dashed: #D5C4AD;
+      --accent-coral: #E06A52;
+      --accent-coral-dark: #C8563F;
+      --accent-matcha: #6E9E7B;
+      --accent-honey: #EFA93B;
+      --accent-sky: #6A97C9;
+      --accent-berry: #B8799A;
+      --shadow-paper: 0 8px 24px rgba(84, 58, 36, 0.08), 0 2px 6px rgba(84, 58, 36, 0.04);
+      --shadow-float: 0 14px 36px rgba(84, 58, 36, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(rgba(168, 145, 118, 0.24) 1.25px, transparent 1.25px),
+        linear-gradient(180deg, rgba(255, 250, 240, 0.5) 0%, rgba(246, 237, 222, 0.45) 100%);
+      background-size: 22px 22px, 100% 100%;
+      color: var(--ink-main);
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 15%, #19314d 0%, #0b1320 70%, #070c14 100%);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      line-height: 1.5;
       overflow-x: hidden;
+      padding-bottom: 48px;
     }
 
-    .studio-shell {
+    /* Confetti layer */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 1140px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
     }
 
-    .header-bar {
+    /* Top notebook binding strip */
+    .notebook-top-bar {
+      height: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        #E06A52 0 26px,
+        #EFA93B 26px 52px,
+        #6E9E7B 52px 78px,
+        #6A97C9 78px 104px
+      );
+      opacity: 0.82;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 24px;
+    }
+
+    /* Header */
+    .header {
+      position: relative;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 18px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-paper);
+      margin-bottom: 20px;
+    }
+
+    /* Washi tape accents */
+    .washi {
+      position: absolute;
+      height: 22px;
+      border-radius: 3px;
+      opacity: 0.78;
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .washi-top-left {
+      width: 84px;
+      top: -10px;
+      left: 26px;
+      transform: rotate(-5deg);
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(239, 169, 59, 0.55) 0 8px,
+        rgba(255, 240, 200, 0.75) 8px 16px
+      );
+    }
+
+    .washi-top-right {
+      width: 78px;
+      top: -10px;
+      right: 34px;
+      transform: rotate(4deg);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(110, 158, 123, 0.5) 0 8px,
+        rgba(222, 242, 226, 0.75) 8px 16px
+      );
     }
 
     .brand {
       display: flex;
       align-items: center;
+      gap: 14px;
+    }
+
+    .campus-stamp {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px dashed var(--accent-coral);
+      background: linear-gradient(145deg, #FFF7F3, #FDECE5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-coral);
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.2;
+      transform: rotate(-8deg);
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 3px #FFFDF8, 0 4px 12px rgba(224, 106, 82, 0.16);
+      user-select: none;
+    }
+
+    .campus-stamp .stamp-main {
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+
+    .campus-stamp .stamp-sub {
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+    }
+
+    .school-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #2B5482;
+      background: #E8F1FA;
+      border: 1px solid #C8DDF2;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      line-height: 1.2;
+    }
+
+    .school-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+      color: #261B14;
+      padding: 0 4px;
+    }
+
+    .school-highlight::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 2px;
+      height: 13px;
+      background: linear-gradient(90deg, rgba(242, 193, 78, 0.65), rgba(224, 106, 82, 0.38));
+      border-radius: 6px;
+      z-index: -1;
+      transform: rotate(-0.8deg);
+    }
+
+    .title-divider {
+      color: var(--accent-coral);
+      font-weight: 900;
+    }
+
+    .title-badge {
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--accent-coral);
+      color: #FFFDF8;
+      padding: 4px 11px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(224, 106, 82, 0.28);
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--ink-sub);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .wheel-school-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF6E6;
+      border: 1.5px solid #EBD4AD;
+      color: #6B4B2A;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border-warm);
+      background: var(--bg-card-soft);
+      color: var(--ink-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      background: #EFE5D4;
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-coral);
+      border-color: var(--accent-coral);
+      color: #FFF;
+    }
+
+    /* Filter Bar */
+    .filter-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-paper);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
 
-    .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #22d3ee, #0284c7);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-    }
-
-    .brand-text h1 {
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+    .filter-row {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .brand-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+    .filter-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      margin-right: 4px;
+      white-space: nowrap;
     }
 
-    .brand-text p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .telemetry {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-pill {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stat-pill strong {
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .stage-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1100 / 620;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: #87ceeb;
+    .tab-btn {
+      border: 1.5px solid var(--border-warm);
+      background: #FFFDF9;
+      color: var(--ink-main);
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    canvas#stage {
-      width: 100%;
-      height: 100%;
-      display: block;
+    .tab-btn:hover {
+      border-color: var(--accent-coral);
+      background: #FFF7F4;
     }
 
-    .stage-toast {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 500;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(-6px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+    .tab-btn.active {
+      background: var(--ink-main);
+      color: #FFFDF8;
+      border-color: var(--ink-main);
+      box-shadow: 0 4px 10px rgba(59, 45, 36, 0.18);
     }
 
-    .stage-toast.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stage-hint {
-      position: absolute;
-      bottom: 12px;
-      right: 16px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(8px);
-      color: rgba(255, 255, 255, 0.86);
+    .tab-btn .count-dot {
       font-size: 11px;
-      pointer-events: none;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(124, 104, 89, 0.14);
+      color: var(--ink-sub);
     }
 
-    .controls-dock {
+    .tab-btn.active .count-dot {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFDF8;
+    }
+
+    .meal-btn {
+      border: 1.5px dashed var(--border-dashed);
+      background: transparent;
+      color: var(--ink-sub);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .meal-btn:hover {
+      border-color: var(--accent-matcha);
+      color: var(--ink-main);
+    }
+
+    .meal-btn.active {
+      background: #E8F3EB;
+      border-style: solid;
+      border-color: var(--accent-matcha);
+      color: #2F5D3D;
+    }
+
+    /* Main Grid */
+    .main-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1.6fr 1fr;
-      gap: 12px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 22px;
+      align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .controls-dock {
+    @media (max-width: 880px) {
+      .main-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .control-card {
-      background: var(--bg-panel);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px 16px;
+    /* Wheel Panel */
+    .wheel-panel {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px 26px;
+      box-shadow: var(--shadow-paper);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
     }
 
-    .card-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      font-weight: 600;
+    .mode-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-
-    .btn-row {
-      display: flex;
+      width: 100%;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border-warm);
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 7px;
     }
 
-    button.ctrl-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg-chip);
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 7px 12px;
-      border-radius: 10px;
+    .mode-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-sub {
+      font-size: 12px;
+      color: var(--ink-sub);
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 18px;
+    }
+
+    /* Pointer ribbon at top */
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      filter: drop-shadow(0 4px 6px rgba(59, 45, 36, 0.22));
+      transition: transform 0.08s ease;
+    }
+
+    .wheel-pointer.tick {
+      transform: translateX(-50%) rotate(-10deg);
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
       cursor: pointer;
+    }
+
+    .center-spin-btn {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4px solid #FFFDF8;
+      background: radial-gradient(circle at 35% 30%, #EE7C64, var(--accent-coral));
+      color: #FFFDF8;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      z-index: 10;
+      box-shadow: 0 6px 18px rgba(224, 106, 82, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .center-spin-btn small {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.9;
+      letter-spacing: 0;
+    }
+
+    .center-spin-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+      box-shadow: 0 10px 22px rgba(224, 106, 82, 0.5);
+    }
+
+    .center-spin-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .center-spin-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .wheel-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .primary-btn {
+      background: var(--accent-coral);
+      color: #FFFDF8;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 14px;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-coral-dark);
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-coral-dark);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: var(--bg-card-soft);
+      color: var(--ink-main);
+      border: 1.5px solid var(--border-warm);
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.16s ease;
-      font-family: inherit;
     }
 
-    button.ctrl-btn:hover {
-      background: var(--bg-chip-hover);
-      transform: translateY(-1px);
-      border-color: rgba(255, 255, 255, 0.26);
+    .secondary-btn:hover {
+      background: #EFE4D2;
     }
 
-    button.ctrl-btn:active {
-      transform: translateY(0);
+    /* Live Result Ticket */
+    .result-ticket {
+      width: 100%;
+      margin-top: 20px;
+      background: #FFFBF2;
+      border: 1.5px dashed #DFB98A;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: none;
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    button.ctrl-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.18));
-      border-color: rgba(56, 189, 248, 0.65);
-      color: #e0f2fe;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    .result-ticket.show {
+      display: block;
     }
 
-    button.ctrl-btn.warm {
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.24), rgba(234, 88, 12, 0.16));
-      border-color: rgba(251, 146, 60, 0.45);
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    button.ctrl-btn.warm:hover {
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.36), rgba(234, 88, 12, 0.26));
-    }
-
-    .slider-row {
+    .ticket-top {
       display: flex;
-      align-items: center;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: #38bdf8;
-      cursor: pointer;
-      height: 5px;
+    .ticket-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-coral);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
 
-    .speed-val {
+    .ticket-dish {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink-main);
+      margin-top: 2px;
+    }
+
+    .ticket-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .meta-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #F4EAD8;
+      color: var(--ink-main);
+    }
+
+    .meta-tag.floor {
+      background: #E7F2EA;
+      color: #2E5C3C;
+    }
+
+    .ticket-note {
+      font-size: 13px;
+      color: var(--ink-sub);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-warm);
+    }
+
+    .ticket-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .mini-btn {
       font-size: 12.5px;
       font-weight: 700;
-      color: #7dd3fc;
-      min-width: 44px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-warm);
+      background: #FFFDF8;
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .kbd-footer {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      padding-top: 2px;
+    .mini-btn:hover {
+      border-color: var(--accent-coral);
+      color: var(--accent-coral);
     }
 
-    .kbd {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    .mini-btn.confirm {
+      background: var(--accent-matcha);
+      border-color: var(--accent-matcha);
+      color: #FFF;
+    }
+
+    .mini-btn.confirm:hover {
+      filter: brightness(1.05);
+      color: #FFF;
+    }
+
+    /* Right Notebook Panel */
+    .notebook-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .journal-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-paper);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-hint {
+      font-size: 12px;
+      color: var(--ink-light);
+    }
+
+    /* Sticker Pool List */
+    .pool-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 4px 2px 6px;
+    }
+
+    .pool-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .pool-list::-webkit-scrollbar-thumb {
+      background: #DFD1BE;
+      border-radius: 999px;
+    }
+
+    .dish-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-warm);
+      background: #FFFDF9;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .dish-chip:hover {
+      border-color: var(--accent-coral);
+      transform: translateY(-1px);
+    }
+
+    .dish-chip.excluded {
+      opacity: 0.45;
+      text-decoration: line-through;
+      background: #F4EFE7;
+      border-style: dashed;
+    }
+
+    .dish-chip .loc-badge {
       font-size: 10.5px;
-      color: #cbd5e1;
-      margin: 0 2px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #F3E9D8;
+      color: var(--ink-sub);
+      font-weight: 700;
+    }
+
+    .dish-chip .del-x {
+      font-size: 14px;
+      line-height: 1;
+      color: var(--ink-light);
+      margin-left: 2px;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+    .dish-chip .del-x:hover {
+      color: var(--accent-coral);
+      background: #FDECE7;
+    }
+
+    .pool-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-warm);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--ink-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .text-link-btn:hover {
+      color: var(--accent-coral);
+      background: #FDF2EE;
+    }
+
+    /* Add custom dish form */
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .add-form .full {
+      grid-column: 1 / -1;
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-warm);
+      background: #FFFDF9;
+      color: var(--ink-main);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--accent-coral);
+    }
+
+    .add-submit-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      border: none;
+      background: var(--ink-main);
+      color: #FFFDF8;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .add-submit-btn:hover {
+      background: #523F33;
+    }
+
+    /* History log */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #FAF5EC;
+      border-radius: 10px;
+      border: 1px solid #EDE2D0;
+      font-size: 13px;
+    }
+
+    .history-item strong {
+      color: var(--ink-main);
+    }
+
+    .history-item small {
+      color: var(--ink-sub);
+      font-size: 11.5px;
+    }
+
+    .empty-tip {
+      font-size: 13px;
+      color: var(--ink-light);
+      text-align: center;
+      padding: 16px 8px;
+      border: 1.5px dashed var(--border-warm);
+      border-radius: 12px;
+    }
+
+    /* Footer note */
+    .footer-note {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-light);
+      line-height: 1.7;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-main);
+      color: #FFFDF8;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1000;
+      box-shadow: var(--shadow-float);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Douyin Clean / Vertical Recording Mode */
+    body.douyin-mode .container {
+      max-width: 540px;
+      padding-top: 16px;
+    }
+
+    body.douyin-mode .header {
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    body.douyin-mode .subtitle {
+      display: none;
+    }
+
+    body.douyin-mode .filter-card {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      gap: 9px;
+    }
+
+    body.douyin-mode .main-grid {
+      grid-template-columns: 1fr;
+    }
+
+    body.douyin-mode .notebook-col,
+    body.douyin-mode .footer-note {
+      display: none;
+    }
+
+    body.douyin-mode .wheel-panel {
+      padding: 20px 16px 22px;
+      box-shadow: var(--shadow-float);
+    }
+
+    body.douyin-mode .wheel-stage {
+      width: min(100%, 400px);
+    }
+
+    .douyin-footer-tag {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-top: 16px;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: #F8F2E7;
+      border: 1.5px dashed var(--border-dashed);
+      width: 100%;
+    }
+
+    .douyin-footer-tag .douyin-loc {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-main);
+      letter-spacing: 0.5px;
+    }
+
+    .douyin-footer-tag .douyin-cta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-coral);
+      line-height: 1.45;
+    }
+
+    body.douyin-mode .douyin-footer-tag {
+      display: flex;
+    }
+
+    @media (max-width: 560px) {
+      .header { padding: 16px; }
+      .wheel-panel { padding: 18px 14px 20px; }
+      .center-spin-btn { width: 68px; height: 68px; font-size: 16px; }
+      .add-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="studio-shell">
-    <header class="header-bar">
+  <canvas id="confettiCanvas"></canvas>
+  <div class="notebook-top-bar"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="washi washi-top-left"></div>
+      <div class="washi washi-top-right"></div>
+
       <div class="brand">
-        <div class="brand-badge" aria-hidden="true">🦩</div>
-        <div class="brand-text">
+        <div class="campus-stamp" aria-hidden="true">
+          <span class="stamp-main">青理</span>
+          <span class="stamp-sub">QUT·黄岛</span>
+        </div>
+        <div class="title-group">
+          <div class="school-kicker">🏫 QUT · 嘉陵江东路777号 · 干饭人专属</div>
           <h1>
-            鹈鹕海滨骑行记
-            <span class="brand-tag">2-Bone IK + 弹簧物理动画</span>
+            <span class="school-highlight">青岛理工大学</span>
+            <span class="title-divider">·</span>
+            <span>吃什么大转盘</span>
+            <span class="title-badge">黄岛校区</span>
           </h1>
-          <p>真实双骨骼逆运动学蹬踏 · 弹性喉囊流体抖动 · Verlet 迎风围巾 · 昼夜海滨视差剧场</p>
+          <p class="subtitle">祥园 · 慧园 · 荷园三大餐厅真实档口 & 校内门店全收录，下课不再纠结吃啥 🍱</p>
         </div>
       </div>
-      <div class="telemetry">
-        <div class="stat-pill">踏频 <strong id="rpmReadout">72 RPM</strong></div>
-        <div class="stat-pill">里程 <strong id="distReadout">0.00 km</strong></div>
-        <div class="stat-pill">鲜鱼补给 <strong id="fishReadout">0 条</strong></div>
+
+      <div class="header-actions">
+        <button class="pill-btn" id="douyinModeBtn" title="隐藏右侧菜单，居中显示方便截图或录屏发抖音">
+          📱 抖音录屏模式
+        </button>
+        <button class="pill-btn" id="canteenModeBtn" title="先转去哪个食堂，再转吃啥">
+          🧭 先选食堂模式
+        </button>
+        <button class="pill-btn" id="soundToggleBtn" title="开关转盘音效">
+          🔊 音效：开
+        </button>
       </div>
     </header>
 
-    <div class="stage-frame" id="stageContainer" title="点击画面空白处也可抛鱼投喂！">
-      <canvas id="stage" width="1100" height="620"></canvas>
-      <div class="stage-toast" id="stageToast">🐟 鲜鱼入袋！</div>
-      <div class="stage-hint">💡 点击画面任意处抛鱼投喂 · 滚轮调节骑行速度</div>
-    </div>
-
-    <section class="controls-dock">
-      <!-- Speed & Mode Card -->
-      <div class="control-card">
-        <div class="card-title">
-          <span>骑行踏频与姿态</span>
-          <span id="modeLabel" style="color:#7dd3fc;">悠闲巡航</span>
-        </div>
-        <div class="slider-row">
-          <button class="ctrl-btn" id="btnPlayPause" title="空格键 暂停/播放">⏸️ 暂停</button>
-          <input type="range" id="speedSlider" min="0" max="2.4" step="0.05" value="1.0" />
-          <span class="speed-val" id="speedVal">1.00x</span>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn active" data-cruise="normal" id="btnNormal">🚲 巡航</button>
-          <button class="ctrl-btn" data-cruise="sprint" id="btnSprint">⚡ 破风冲刺</button>
-          <button class="ctrl-btn" data-cruise="coast" id="btnCoast">🌬️ 抬脚滑行</button>
-        </div>
+    <!-- Category & Meal Filter -->
+    <section class="filter-card" aria-label="食堂与时段筛选">
+      <div class="filter-row" id="categoryTabs">
+        <span class="filter-label">📍 去哪吃：</span>
+        <!-- Populated by JS -->
       </div>
-
-      <!-- Interactive Tricks & Accessories -->
-      <div class="control-card">
-        <div class="card-title">
-          <span>互动特技与装扮彩蛋</span>
-          <span>点击即时触发</span>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn warm" id="btnFeed">🐟 抛鱼投喂</button>
-          <button class="ctrl-btn warm" id="btnBell">🔔 按响铜铃</button>
-          <button class="ctrl-btn" id="btnWheelie">🎪 翘头特技</button>
-          <button class="ctrl-btn" id="btnScarf">🧣 红围巾</button>
-          <button class="ctrl-btn" id="btnHat">⚓ 船长帽</button>
-          <button class="ctrl-btn" id="btnIK">📐 骨骼透视</button>
-        </div>
-      </div>
-
-      <!-- Scene Atmosphere, Audio & Export -->
-      <div class="control-card">
-        <div class="card-title">
-          <span>海滨时段 · 音效 · 导出</span>
-          <span id="timeLabel">晴朗海滨</span>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn active" data-theme="day">☀️ 晴日</button>
-          <button class="ctrl-btn" data-theme="sunset">🌅 落日</button>
-          <button class="ctrl-btn" data-theme="night">🌙 星夜</button>
-        </div>
-        <div class="btn-row">
-          <button class="ctrl-btn" id="btnAudio">🔇 开启海风音效</button>
-          <button class="ctrl-btn" id="btnSnap">📸 截图 PNG</button>
-          <button class="ctrl-btn" id="btnRecord">🎬 录制视频</button>
-        </div>
+      <div class="filter-row" id="mealFilters">
+        <span class="filter-label">🕒 时段：</span>
+        <button class="meal-btn active" data-meal="all">全部时段</button>
+        <button class="meal-btn" data-meal="breakfast">🌅 早餐 (6:30–9:00)</button>
+        <button class="meal-btn" data-meal="main">☀️ 午晚餐 (10:30–19:00)</button>
       </div>
     </section>
 
-    <footer class="kbd-footer">
-      快捷键：<span class="kbd">Space</span> 暂停/继续 · <span class="kbd">F</span> 抛鱼投喂 · <span class="kbd">B</span> 按响车铃 · <span class="kbd">W</span> 翘头特技 · <span class="kbd">C</span> 抬脚滑行 · <span class="kbd">S</span> 冲刺 · <span class="kbd">K</span> IK骨骼 · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 切换昼夜
+    <!-- Main 2-column layout -->
+    <main class="main-grid">
+      <!-- Left: Wheel -->
+      <section class="wheel-panel">
+        <div class="wheel-school-ribbon">🎓 青岛理工大学 · 黄岛校区干饭转盘</div>
+        <div class="mode-banner">
+          <div>
+            <div class="mode-title" id="wheelModeTitle">🎲 全部校内美食</div>
+            <div class="mode-sub" id="wheelModeSub">点击转盘中央或下方按钮，交给命运决定下一顿</div>
+          </div>
+          <span class="meta-tag" id="activeCountTag">当前 0 项</span>
+        </div>
+
+        <div class="wheel-stage">
+          <!-- Cute hand-drawn style ribbon pointer -->
+          <svg class="wheel-pointer" id="wheelPointer" width="42" height="50" viewBox="0 0 42 50" fill="none">
+            <path d="M21 47L5 15C2.5 10 6.2 4 11.8 4H30.2C35.8 4 39.5 10 37 15L21 47Z" fill="#E06A52" stroke="#FFFDF8" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="21" cy="15" r="5.5" fill="#FFFDF8"/>
+          </svg>
+
+          <canvas id="wheelCanvas" width="880" height="880"></canvas>
+
+          <button class="center-spin-btn" id="centerSpinBtn" aria-label="开始转动">
+            <span>转!</span>
+            <small>GO</small>
+          </button>
+        </div>
+
+        <div class="wheel-controls">
+          <button class="primary-btn" id="spinBtn">✨ 开始决定吃什么</button>
+          <button class="secondary-btn" id="shuffleBtn">🔀 打乱顺序</button>
+        </div>
+
+        <!-- Result Ticket -->
+        <div class="result-ticket" id="resultTicket">
+          <div class="ticket-top">
+            <div>
+              <div class="ticket-kicker" id="ticketKicker">🎉 今日干饭签 · 命中</div>
+              <div class="ticket-dish" id="ticketDish">—</div>
+            </div>
+            <button class="mini-btn confirm" id="confirmEatBtn">✓ 就吃这个！</button>
+          </div>
+          <div class="ticket-meta" id="ticketMeta"></div>
+          <div class="ticket-note" id="ticketNote"></div>
+          <div class="ticket-actions" id="ticketActions">
+            <button class="mini-btn" id="spinAgainBtn">🔄 再转一次</button>
+            <button class="mini-btn" id="excludeWinnerBtn">🙈 今天不想吃这个</button>
+            <button class="mini-btn confirm" id="jumpCanteenBtn" style="display:none;">👉 去转这个食堂的菜</button>
+          </div>
+        </div>
+        <div class="douyin-footer-tag">
+          <span class="douyin-loc">📍 青岛理工大学 · 黄岛校区（嘉陵江东路777号）</span>
+          <span class="douyin-cta">💬 档口菜品如有变动或有误，欢迎青理家人们在评论区更正、提名增减！</span>
+        </div>
+      </section>
+
+      <!-- Right: Journal / Menu Manager / History -->
+      <aside class="notebook-col">
+        <!-- Active Pool Card -->
+        <section class="journal-card">
+          <div class="card-header">
+            <h2 class="card-title">📌 转盘候选贴纸</h2>
+            <span class="card-hint">点击贴纸可临时排除</span>
+          </div>
+          <div class="pool-list" id="poolList"></div>
+          <div class="pool-toolbar">
+            <span class="card-hint" id="poolSummary">已选 0 项</span>
+            <div>
+              <button class="text-link-btn" id="restoreExcludedBtn">恢复全部排除</button>
+              <button class="text-link-btn" id="resetDefaultBtn">重置默认菜单</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add Custom Dish Card -->
+        <section class="journal-card">
+          <div class="card-header">
+            <h2 class="card-title">✏️ 手账补录 · 添加校内新店/菜品</h2>
+            <span class="card-hint">自动保存在本地</span>
+          </div>
+          <form class="add-form" id="addDishForm">
+            <input class="input-field full" id="newDishName" type="text" maxlength="20" placeholder="菜品或店名（如：祥园二楼热干面、新开奶茶店）" required />
+            <select class="select-field" id="newDishCategory">
+              <option value="xiangyuan">祥园餐厅</option>
+              <option value="huiyuan">慧园餐厅</option>
+              <option value="heyuan">荷园餐厅</option>
+              <option value="campus">校内门店</option>
+            </select>
+            <input class="input-field" id="newDishFloor" type="text" maxlength="12" placeholder="楼层/位置（如：二楼）" />
+            <select class="select-field full" id="newDishMeal">
+              <option value="main">午晚餐</option>
+              <option value="both">早/午/晚餐都供应</option>
+              <option value="breakfast">早餐推荐</option>
+            </select>
+            <button class="add-submit-btn full" type="submit">＋ 贴到转盘上</button>
+          </form>
+        </section>
+
+        <!-- History Log Card -->
+        <section class="journal-card">
+          <div class="card-header">
+            <h2 class="card-title">📖 今日干饭记录</h2>
+            <button class="text-link-btn" id="clearHistoryBtn">清空记录</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      📍 青岛理工大学 · 黄岛校区（嘉陵江东路777号）｜依据校内食堂公开信息及门店整理<br />
+      💬 档口菜品可能随学期变动或存在疏漏，<strong>欢迎青理家人们在评论区更正、提名增减</strong>，也可以在右侧直接补录！
     </footer>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    (() => {
-      'use strict';
+    // =========================================================================
+    // 1. 青岛理工大学黄岛校区（嘉陵江路校区）真实餐厅与校内门店数据
+    // =========================================================================
+    const CATEGORIES = [
+      { id: "all", name: "全部校内", icon: "🎲", desc: "祥园 + 慧园 + 荷园 + 校内门店全收录" },
+      { id: "xiangyuan", name: "祥园餐厅", icon: "🍜", desc: "西区体育场西南侧 · 四层风味齐全" },
+      { id: "huiyuan", name: "慧园餐厅", icon: "🍲", desc: "教学楼西北侧 · 宝藏档口超多" },
+      { id: "heyuan", name: "荷园餐厅", icon: "🍱", desc: "东区体育场西南侧 · 校内高颜值网红食堂" },
+      { id: "campus", name: "校内门店", icon: "☕", desc: "校内瑞幸、水吧、鸡排汉堡与生活区超市" }
+    ];
 
-      // =========================================================================
-      // 1. STAGE SETUP & HIDPI CANVAS SCALING
-      // =========================================================================
-      const W = 1100;
-      const H = 620;
-      const GROUND_Y = 504;
+    const DEFAULT_ITEMS = [
+      // ---------------- 祥园餐厅（西区体育场西南侧） ----------------
+      { id: "xy-1", name: "重庆小面", category: "xiangyuan", place: "祥园餐厅", floor: "一楼", meal: "both", note: "麻辣鲜香红油底料，面条筋道，早午晚都很合适。" },
+      { id: "xy-2", name: "金陵烤鸭饭", category: "xiangyuan", place: "祥园餐厅", floor: "一楼", meal: "main", note: "祥园人气常驻硬菜，外酥里嫩配秘制酱汁超下饭。" },
+      { id: "xy-3", name: "汉堡炸鸡", category: "xiangyuan", place: "祥园餐厅", floor: "一楼", meal: "main", note: "下课解馋快乐餐，酥脆炸鸡配汉堡。" },
+      { id: "xy-4", name: "石锅饭", category: "xiangyuan", place: "祥园餐厅", floor: "一楼", meal: "main", note: "滋滋作响热乎乎，底部还能拌出香脆锅巴。" },
+      { id: "xy-5", name: "广东肠粉", category: "xiangyuan", place: "祥园餐厅", floor: "二楼", meal: "both", note: "嫩滑爽口淋豉油，早餐或清淡一餐的好选择。" },
+      { id: "xy-6", name: "武汉热干面", category: "xiangyuan", place: "祥园餐厅", floor: "二楼", meal: "both", note: "麻酱浓郁挂满面条，碳水脑袋闭眼冲。" },
+      { id: "xy-7", name: "秘制熟食", category: "xiangyuan", place: "祥园餐厅", floor: "二楼", meal: "main", note: "卤香入味，加菜或配主食都很香。" },
+      { id: "xy-8", name: "啵啵鱼", category: "xiangyuan", place: "祥园餐厅", floor: "二楼", meal: "main", note: "无刺鱼肉滑嫩入味，汤汁拌饭一绝。" },
+      { id: "xy-9", name: "云南米线", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "热汤鲜香，天冷嗦一碗超治愈。" },
+      { id: "xy-10", name: "土耳其烤肉饭", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "西部风情烤肉盖饭，肉量实在香气足。" },
+      { id: "xy-11", name: "三汁焖锅", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "浓郁酱汁焖煮入味，适合想吃顿好的时候。" },
+      { id: "xy-12", name: "新疆炒米粉", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "酱香浓稠微辣过瘾，重口味同学的心头好。" },
+      { id: "xy-13", name: "裤带面", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "宽面劲道爽滑，油泼辣子一拌香迷糊了。" },
+      { id: "xy-14", name: "特色拌饭", category: "xiangyuan", place: "祥园餐厅", floor: "三楼", meal: "main", note: "配菜丰富，搅拌均匀一口满足。" },
+      { id: "xy-15", name: "祥园精品自选", category: "xiangyuan", place: "祥园餐厅", floor: "四楼", meal: "main", note: "荤素自由搭配，菜品精致环境宽敞。" },
+      { id: "xy-16", name: "半仙妖烤鱼", category: "xiangyuan", place: "祥园餐厅", floor: "四楼", meal: "main", note: "四楼特色硬菜，适合和室友一起炫一顿！" },
 
-      const canvas = document.getElementById('stage');
-      const ctx = canvas.getContext('2d');
-      const toastEl = document.getElementById('stageToast');
-      let toastTimer = null;
+      // ---------------- 慧园餐厅（教学楼西北侧） ----------------
+      { id: "hy-1", name: "北方面食", category: "huiyuan", place: "慧园餐厅", floor: "一楼", meal: "both", note: "现做面食与饼类，出餐快，赶早八或午休首选。" },
+      { id: "hy-2", name: "沂蒙铁锅鸡", category: "huiyuan", place: "慧园餐厅", floor: "一楼", meal: "main", note: "锅气十足鸡肉软烂入味，妥妥下饭神器。" },
+      { id: "hy-3", name: "川味特色小吃", category: "huiyuan", place: "慧园餐厅", floor: "一楼", meal: "main", note: "麻辣鲜香够味，拯救没胃口的一餐。" },
+      { id: "hy-4", name: "民族风味档口", category: "huiyuan", place: "慧园餐厅", floor: "一楼", meal: "both", note: "特色炒面与风味盖饭，口味独特分量足。" },
+      { id: "hy-5", name: "济南把子肉", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "慧园二楼老网红！肥瘦相间、浓油赤酱，米饭杀手。" },
+      { id: "hy-6", name: "莱芜炒鸡", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "山东特色炒鸡，酱香浓郁，拌米饭停不下来。" },
+      { id: "hy-7", name: "德鑫全排骨米饭", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "排骨炖得软烂脱骨，老牌家常风味不踩雷。" },
+      { id: "hy-8", name: "重庆鸡公煲", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "热气腾腾酱香微辣，加菜涮着吃超满足。" },
+      { id: "hy-9", name: "港式河粉", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "both", note: "河粉爽滑有锅气，清淡又香醇。" },
+      { id: "hy-10", name: "汶上掉渣饼", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "both", note: "现烤酥脆掉渣，当早餐或课间加餐都很绝。" },
+      { id: "hy-11", name: "茶泡饭", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "汤底清香不油腻，想吃得清爽时的宝藏选择。" },
+      { id: "hy-12", name: "慧园美食自选", category: "huiyuan", place: "慧园餐厅", floor: "二楼", meal: "main", note: "菜色丰富，每天都能配出不重样的组合。" },
+      { id: "hy-13", name: "枣庄牛肉汤", category: "huiyuan", place: "慧园餐厅", floor: "三楼", meal: "main", note: "汤白味醇热乎暖胃，配饼泡着吃超舒服。" },
+      { id: "hy-14", name: "西北风味拉面", category: "huiyuan", place: "慧园餐厅", floor: "三楼", meal: "main", note: "汤头清亮、面条爽滑，简单实在的一碗面。" },
+      { id: "hy-15", name: "农家锅仔饭", category: "huiyuan", place: "慧园餐厅", floor: "三楼", meal: "main", note: "焦香锅巴配浓郁菜汁，越拌越香。" },
+      { id: "hy-16", name: "特色麻辣烫", category: "huiyuan", place: "慧园餐厅", floor: "三楼", meal: "main", note: "想吃什么自己夹，不知道吃啥时的万能保底。" },
 
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1750);
+      // ---------------- 荷园餐厅（东区体育场西南侧） ----------------
+      { id: "he-1", name: "安徽板面", category: "heyuan", place: "荷园餐厅", floor: "一楼", meal: "both", note: "荷园高人气面食！面条劲道、卤汤浓郁微辣。" },
+      { id: "he-2", name: "枣庄辣子鸡", category: "heyuan", place: "荷园餐厅", floor: "一楼", meal: "main", note: "干香微辣非常下饭，肉块实在。" },
+      { id: "he-3", name: "荷园掉渣饼", category: "heyuan", place: "荷园餐厅", floor: "一楼", meal: "both", note: "外皮酥脆香气扑鼻，早八揣一个边走边吃。" },
+      { id: "he-4", name: "阿雷炒鸡", category: "heyuan", place: "荷园餐厅", floor: "二楼", meal: "main", note: "荷园口碑档口！现炒锅气足，鸡肉鲜嫩超下饭。" },
+      { id: "he-5", name: "麻辣香锅", category: "heyuan", place: "荷园餐厅", floor: "二楼", meal: "main", note: "丰俭由人、干香过瘾，解馋不踩雷。" },
+      { id: "he-6", name: "荷园二楼自选", category: "heyuan", place: "荷园餐厅", floor: "二楼", meal: "main", note: "网红餐厅高颜值环境，荤素均衡吃得舒心。" },
+      { id: "he-7", name: "日式料理", category: "heyuan", place: "荷园餐厅", floor: "三楼", meal: "main", note: "荷园三楼特色窗口，日式简餐摆盘精致换换口味。" },
+      { id: "he-8", name: "陕西面食", category: "heyuan", place: "荷园餐厅", floor: "三楼", meal: "main", note: "地道手擀面/油泼面风味，碳水爱好者的快乐。" },
+      { id: "he-9", name: "荷园三楼自选", category: "heyuan", place: "荷园餐厅", floor: "三楼", meal: "main", note: "环境清爽安静，菜品精致，适合慢慢吃。" },
+
+      // ---------------- 校内门店 & 轻食饮品 ----------------
+      { id: "cp-1", name: "瑞幸咖啡", category: "campus", place: "校内门店", floor: "黄岛校内店", meal: "both", note: "仅供校内点购的瑞幸！早八生椰拿铁/贝果续命必备。" },
+      { id: "cp-2", name: "正新鸡排", category: "campus", place: "校内门店", floor: "慧园二楼", meal: "main", note: "经典酥脆大鸡排，下课解馋或加餐首选。" },
+      { id: "cp-3", name: "麦堡乐汉堡", category: "campus", place: "校内门店", floor: "慧园三楼", meal: "main", note: "校内平价汉堡炸鸡店，随时来顿快乐西式快餐。" },
+      { id: "cp-4", name: "慧园水吧饮品", category: "campus", place: "校内门店", floor: "慧园一楼", meal: "both", note: "饭后来一杯清爽果茶或奶茶，幸福感拉满。" },
+      { id: "cp-5", name: "祥园炸鸡汉堡", category: "campus", place: "校内门店", floor: "祥园一楼", meal: "main", note: "西区同学不用走远，就能吃上香脆炸鸡堡。" },
+      { id: "cp-6", name: "校园超市轻食/速食", category: "campus", place: "校内门店", floor: "各生活区超市", meal: "both", note: "饭团、面包、牛奶、泡面或关东煮，赶时间超方便。" }
+    ];
+
+    // 先选食堂模式的 4 个扇区
+    const CANTEEN_TARGETS = [
+      { id: "go-xy", name: "去祥园餐厅", targetCategory: "xiangyuan", place: "西区体育场西南侧", floor: "共4层", note: "烤鸭饭、石锅饭、肠粉、热干面、新疆炒米粉、烤鱼都在这！" },
+      { id: "go-hy", name: "去慧园餐厅", targetCategory: "huiyuan", place: "教学楼西北侧", floor: "共3层", note: "把子肉、莱芜炒鸡、排骨米饭、鸡公煲、牛肉汤、正新鸡排全齐！" },
+      { id: "go-he", name: "去荷园餐厅", targetCategory: "heyuan", place: "东区体育场西南侧", floor: "共3层", note: "校内网红高颜值食堂，阿雷炒鸡、安徽板面、麻辣香锅、日料走起！" },
+      { id: "go-cp", name: "去校内门店", targetCategory: "campus", place: "校内各点位", floor: "轻食/饮品", note: "瑞幸咖啡、正新鸡排、麦堡乐汉堡、水吧或校园超市轻松解决！" }
+    ];
+
+    // 手账风柔和马卡龙色盘
+    const WHEEL_PALETTE = [
+      "#FBE0D4", // 暖桃粉
+      "#FCF1CC", // 奶油黄
+      "#DCEEE0", // 抹茶青
+      "#DCEBF7", // 晴空蓝
+      "#EFE0F2", // 香芋紫
+      "#F8E4C8", // 焦糖杏
+      "#E4F0D6", // 嫩草绿
+      "#FADCE5"  // 樱花粉
+    ];
+
+    // =========================================================================
+    // 2. State & Persistence
+    // =========================================================================
+    const STORAGE_KEYS = {
+      items: "qut_hd_wheel_items_v1",
+      excluded: "qut_hd_wheel_excluded_v1",
+      history: "qut_hd_wheel_history_v1",
+      sound: "qut_hd_wheel_sound_v1"
+    };
+
+    let allItems = loadJSON(STORAGE_KEYS.items, null) || structuredClone(DEFAULT_ITEMS);
+    let excludedIds = new Set(loadJSON(STORAGE_KEYS.excluded, []));
+    let historyList = loadJSON(STORAGE_KEYS.history, []);
+    let soundEnabled = loadJSON(STORAGE_KEYS.sound, true);
+
+    let currentCategory = "all";
+    let currentMeal = "all";
+    let isCanteenMode = false;
+
+    // Wheel animation state
+    let currentSlices = [];
+    let rotation = 0; // radians
+    let isSpinning = false;
+    let lastResult = null;
+    let audioCtx = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
       }
+    }
 
-      function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.items, JSON.stringify(allItems));
+        localStorage.setItem(STORAGE_KEYS.excluded, JSON.stringify([...excludedIds]));
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyList.slice(0, 30)));
+        localStorage.setItem(STORAGE_KEYS.sound, JSON.stringify(soundEnabled));
+      } catch {
+        // ignore storage quota errors
       }
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
+    }
 
-      // =========================================================================
-      // 2. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External Assets!)
-      // =========================================================================
-      const Sound = {
-        ctx: null,
-        enabled: false,
-        oceanGain: null,
-        lastClickStep: -1,
-
-        init() {
-          if (this.ctx) return;
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          this.ctx = new AudioCtx();
-
-          // Gentle ocean surf pink-ish filtered noise
-          const bufSize = this.ctx.sampleRate * 3;
-          const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
-          for (let i = 0; i < bufSize; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.997 * b0 + white * 0.029;
-            b1 = 0.985 * b1 + white * 0.032;
-            b2 = 0.950 * b2 + white * 0.048;
-            data[i] = (b0 + b1 + b2) * 0.35;
-          }
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
-          noise.loop = true;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.value = 380;
-
-          // Slow wave swell LFO
-          const lfo = this.ctx.createOscillator();
-          lfo.frequency.value = 0.16;
-          const lfoGain = this.ctx.createGain();
-          lfoGain.gain.value = 180;
-          lfo.connect(lfoGain);
-          lfoGain.connect(filter.frequency);
-
-          this.oceanGain = this.ctx.createGain();
-          this.oceanGain.gain.value = 0.0;
-
-          noise.connect(filter);
-          filter.connect(this.oceanGain);
-          this.oceanGain.connect(this.ctx.destination);
-          noise.start();
-          lfo.start();
-        },
-
-        toggle() {
-          this.init();
-          if (!this.ctx) return false;
-          if (this.ctx.state === 'suspended') this.ctx.resume();
-          this.enabled = !this.enabled;
-          if (this.oceanGain) {
-            this.oceanGain.gain.setTargetAtTime(this.enabled ? 0.14 : 0.0, this.ctx.currentTime, 0.2);
-          }
-          return this.enabled;
-        },
-
-        playBell() {
-          if (!this.enabled || !this.ctx) return;
-          const now = this.ctx.currentTime;
-          // Classic double-strike brass bicycle bell ("ding-ding!")
-          [0, 0.13].forEach((offset, idx) => {
-            [1568, 3136, 4698].forEach((freq, h) => {
-              const osc = this.ctx.createOscillator();
-              const gain = this.ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq * (idx === 1 ? 1.015 : 1), now + offset);
-              const amp = (idx === 1 ? 0.15 : 0.11) / (h * 1.6 + 1);
-              gain.gain.setValueAtTime(0.0001, now + offset);
-              gain.gain.exponentialRampToValueAtTime(amp, now + offset + 0.006);
-              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + (0.75 / (h + 1)));
-              osc.connect(gain);
-              gain.connect(this.ctx.destination);
-              osc.start(now + offset);
-              osc.stop(now + offset + 0.85);
-            });
-          });
-        },
-
-        playFishToss() {
-          if (!this.enabled || !this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.22);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        },
-
-        playGulp() {
-          if (!this.enabled || !this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
-          osc.frequency.exponentialRampToValueAtTime(190, now + 0.22);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.26);
-        },
-
-        playFreewheelTick(wheelAngle) {
-          if (!this.enabled || !this.ctx) return;
-          const step = Math.floor(wheelAngle / (Math.PI / 7));
-          if (step !== this.lastClickStep) {
-            this.lastClickStep = step;
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(state.cruiseMode === 'coast' ? 1900 : 1250, now);
-            gain.gain.setValueAtTime(state.cruiseMode === 'coast' ? 0.018 : 0.006, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.02);
-          }
-        }
-      };
-
-      // =========================================================================
-      // 3. WORLD, PHYSICS & RIG STATE
-      // =========================================================================
-      const state = {
-        playing: true,
-        time: 0,
-        speedMult: 1.0,
-        effectiveSpeed: 1.0,
-        cruiseMode: 'normal', // 'normal' | 'sprint' | 'coast'
-        theme: 'day',         // 'day' | 'sunset' | 'night'
-        showIK: false,
-        wearScarf: true,
-        wearHat: false,
-
-        // Kinematics accumulators
-        worldDist: 0,         // pixels scrolled
-        wheelAngle: 0,
-        crankAngle: 0.4,
-        coastBlend: 0,        // 0 = pedaling, 1 = feet lifted coasting
-        sprintBlend: 0,       // 0 = normal, 1 = aerodynamic sprint
-
-        // Wheelie physics
-        wheelieActive: false,
-        wheelieTimer: 0,
-        wheelieAngle: 0,
-        wheelieVel: 0,
-
-        // Bell animation
-        bellRingTimer: 0,
-        bellWaves: [],
-
-        // Throat pouch spring-damper physics
-        pouchY: 0,
-        pouchVy: 0,
-        pouchBulge: 0,        // Extra fullness when holding a fish
-        swallowProgress: -1,  // 0..1 lump traveling down S-neck
-        jawOpen: 0,
-        happyTimer: 0,
-        fishEaten: 0,
-
-        // Flying fish list
-        flyingFish: [],
-        // Dust / sea-breeze particles & musical notes
-        particles: [],
-
-        // Background ambient entities
-        clouds: [
-          { x: 140, y: 88, s: 1.05, spd: 12 },
-          { x: 470, y: 62, s: 0.82, spd: 9 },
-          { x: 830, y: 102, s: 1.18, spd: 14 },
-          { x: 1120, y: 74, s: 0.9, spd: 11 }
-        ],
-        seagulls: [
-          { x: 240, y: 128, phase: 0.3, s: 0.85, spd: 26 },
-          { x: 310, y: 152, phase: 2.1, s: 0.65, spd: 22 },
-          { x: 890, y: 115, phase: 4.0, s: 0.78, spd: 24 }
-        ],
-        stars: Array.from({ length: 68 }, (_, i) => ({
-          x: (i * 173.7) % W,
-          y: ((i * 97.3) % 275) + 12,
-          r: (i % 3) * 0.6 + 0.8,
-          twinkle: i * 0.9
-        })),
-
-        // 9-node Verlet cloth ribbon for the red coastal scarf
-        scarfNodes: Array.from({ length: 9 }, (_, i) => ({
-          x: 540 - i * 11,
-          y: 250,
-          ox: 540 - i * 11,
-          oy: 250
-        }))
-      };
-
-      // =========================================================================
-      // 4. EXACT 2-BONE ANALYTICAL INVERSE KINEMATICS
-      // =========================================================================
-      /**
-       * Solves 2-segment planar IK from (x0, y0) to (x1, y1) with segment lengths L1, L2.
-       * bendSign = +1 bends toward (+uy, -ux); bendSign = -1 bends toward (-uy, +ux).
-       */
-      function solveIK(x0, y0, x1, y1, L1, L2, bendSign = 1) {
-        let dx = x1 - x0;
-        let dy = y1 - y0;
-        let d = Math.hypot(dx, dy);
-        const minD = Math.abs(L1 - L2) + 0.01;
-        const maxD = L1 + L2 - 0.01;
-        if (d < minD) d = minD;
-        const clampedD = Math.min(d, maxD);
-
-        const ux = dx / (Math.hypot(dx, dy) || 1);
-        const uy = dy / (Math.hypot(dx, dy) || 1);
-
-        const a = (L1 * L1 - L2 * L2 + clampedD * clampedD) / (2 * clampedD);
-        const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
-
-        const jx = x0 + a * ux + bendSign * h * uy;
-        const jy = y0 + a * uy - bendSign * h * ux;
-        return { jx, jy, tx: x0 + clampedD * ux, ty: y0 + clampedD * uy };
+    // =========================================================================
+    // 3. Web Audio API Synthesized Sound Effects (No external files needed!)
+    // =========================================================================
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
 
-      // =========================================================================
-      // 5. BICYCLE & PELICAN RIG CONSTANTS (Local to Ground Point Below Bike)
-      // =========================================================================
-      const RIG = {
-        wheelR: 68,
-        rimR: 59,
-        HR: { x: -112, y: -68 },   // Rear wheel hub
-        HF: { x: 118, y: -68 },    // Front wheel hub
-        BB: { x: -12, y: -56 },    // Bottom bracket (crank axle)
-        ST: { x: -46, y: -158 },   // Seat tube top cluster
-        HTB: { x: 82, y: -142 },   // Head tube bottom (fork crown)
-        HTT: { x: 71, y: -174 },   // Head tube top
-        saddle: { x: -52, y: -178 },
-        crankR: 28,
-        gripNear: { x: 38, y: -196 },
-        gripFar: { x: 47, y: -205 },
-        bellPos: { x: 63, y: -203 },
-        basketCenter: { x: 100, y: -173 }
-      };
+    function playTickSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.035);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.042);
+    }
 
-      // =========================================================================
-      // 6. INTERACTIVE ACTIONS (TOSS FISH, RING BELL, WHEELIE)
-      // =========================================================================
-      function triggerFeedFish(customStartX, customStartY) {
-        // Launch fish from front wicker basket (or clicked sky location) toward pelican beak!
-        const bikeX = getBikeStageX();
-        const sx = customStartX !== undefined ? customStartX : (bikeX + RIG.basketCenter.x + 4);
-        const sy = customStartY !== undefined ? customStartY : (GROUND_Y + RIG.basketCenter.y - 16);
-        state.flyingFish.push({
-          t: 0,
-          dur: 0.72,
-          sx,
-          sy,
-          hue: Math.random() > 0.4 ? '#38bdf8' : '#34d399'
+    function playWinSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      notes.forEach((freq, idx) => {
+        const now = ctx.currentTime + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      });
+    }
+
+    // =========================================================================
+    // 4. DOM References
+    // =========================================================================
+    const categoryTabsEl = document.getElementById("categoryTabs");
+    const mealFiltersEl = document.getElementById("mealFilters");
+    const wheelCanvas = document.getElementById("wheelCanvas");
+    const ctx2d = wheelCanvas.getContext("2d");
+    const wheelPointer = document.getElementById("wheelPointer");
+    const centerSpinBtn = document.getElementById("centerSpinBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const canteenModeBtn = document.getElementById("canteenModeBtn");
+    const douyinModeBtn = document.getElementById("douyinModeBtn");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+    const wheelModeTitle = document.getElementById("wheelModeTitle");
+    const wheelModeSub = document.getElementById("wheelModeSub");
+    const activeCountTag = document.getElementById("activeCountTag");
+
+    const resultTicket = document.getElementById("resultTicket");
+    const ticketKicker = document.getElementById("ticketKicker");
+    const ticketDish = document.getElementById("ticketDish");
+    const ticketMeta = document.getElementById("ticketMeta");
+    const ticketNote = document.getElementById("ticketNote");
+    const confirmEatBtn = document.getElementById("confirmEatBtn");
+    const spinAgainBtn = document.getElementById("spinAgainBtn");
+    const excludeWinnerBtn = document.getElementById("excludeWinnerBtn");
+    const jumpCanteenBtn = document.getElementById("jumpCanteenBtn");
+
+    const poolListEl = document.getElementById("poolList");
+    const poolSummaryEl = document.getElementById("poolSummary");
+    const restoreExcludedBtn = document.getElementById("restoreExcludedBtn");
+    const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+
+    const addDishForm = document.getElementById("addDishForm");
+    const newDishName = document.getElementById("newDishName");
+    const newDishCategory = document.getElementById("newDishCategory");
+    const newDishFloor = document.getElementById("newDishFloor");
+    const newDishMeal = document.getElementById("newDishMeal");
+
+    const historyListEl = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const toastEl = document.getElementById("toast");
+
+    // =========================================================================
+    // 5. Filtering & Rendering UI
+    // =========================================================================
+    function getFilteredItems(includeExcluded = false) {
+      if (isCanteenMode) return [...CANTEEN_TARGETS];
+      return allItems.filter(item => {
+        const matchCat = currentCategory === "all" || item.category === currentCategory;
+        const matchMeal =
+          currentMeal === "all" ||
+          item.meal === "both" ||
+          item.meal === currentMeal;
+        const matchExcl = includeExcluded || !excludedIds.has(item.id);
+        return matchCat && matchMeal && matchExcl;
+      });
+    }
+
+    function renderCategoryTabs() {
+      const label = `<span class="filter-label">📍 去哪吃：</span>`;
+      const buttons = CATEGORIES.map(cat => {
+        const count = allItems.filter(i => {
+          const matchCat = cat.id === "all" || i.category === cat.id;
+          const matchMeal = currentMeal === "all" || i.meal === "both" || i.meal === currentMeal;
+          return matchCat && matchMeal && !excludedIds.has(i.id);
+        }).length;
+        const active = !isCanteenMode && currentCategory === cat.id ? "active" : "";
+        return `
+          <button class="tab-btn ${active}" data-cat="${cat.id}">
+            <span>${cat.icon} ${cat.name}</span>
+            <span class="count-dot">${count}</span>
+          </button>
+        `;
+      }).join("");
+      categoryTabsEl.innerHTML = label + buttons;
+
+      categoryTabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (isSpinning) return;
+          isCanteenMode = false;
+          canteenModeBtn.classList.remove("active");
+          currentCategory = btn.dataset.cat;
+          resultTicket.classList.remove("show");
+          refreshAll();
         });
-        Sound.playFishToss();
-        showToast('🐟 鲜鱼跃起！张嘴准备接鱼～');
+      });
+    }
+
+    function renderPoolList() {
+      if (isCanteenMode) {
+        poolListEl.innerHTML = CANTEEN_TARGETS.map(c => `
+          <div class="dish-chip" style="cursor:default;">
+            <span>${c.name}</span>
+            <span class="loc-badge">${c.place}</span>
+          </div>
+        `).join("");
+        poolSummaryEl.textContent = "先选食堂模式：4 个目的地";
+        return;
       }
 
-      function triggerBell() {
-        state.bellRingTimer = 0.55;
-        state.happyTimer = Math.max(state.happyTimer, 1.1);
-        const bikeX = getBikeStageX();
-        state.bellWaves.push(
-          { x: bikeX + RIG.bellPos.x, y: GROUND_Y + RIG.bellPos.y - 8, r: 6, alpha: 1.0 },
-          { x: bikeX + RIG.bellPos.x, y: GROUND_Y + RIG.bellPos.y - 8, r: -10, alpha: 1.0 }
-        );
-        for (let i = 0; i < 2; i++) {
-          state.particles.push({
-            kind: 'note',
-            x: bikeX + RIG.bellPos.x + (i * 14 - 5),
-            y: GROUND_Y + RIG.bellPos.y - 16,
-            vx: -35 + Math.random() * 25,
-            vy: -55 - Math.random() * 25,
-            life: 1.0,
-            text: i === 0 ? '♪' : '♫'
-          });
+      const visibleAll = getFilteredItems(true);
+      const activeOnly = visibleAll.filter(i => !excludedIds.has(i.id));
+
+      if (visibleAll.length === 0) {
+        poolListEl.innerHTML = `<div class="empty-tip" style="width:100%;">当前筛选下还没有菜品，试试切换时段或在下方添加吧 ✏️</div>`;
+        poolSummaryEl.textContent = "已选 0 项";
+        return;
+      }
+
+      poolListEl.innerHTML = visibleAll.map(item => {
+        const isExcl = excludedIds.has(item.id);
+        const badgeText = currentCategory === "all"
+          ? `${item.place.replace("餐厅", "")}${item.floor ? "·" + item.floor : ""}`
+          : (item.floor || item.place);
+        return `
+          <div class="dish-chip ${isExcl ? "excluded" : ""}" data-id="${item.id}" title="点击切换是否参与转盘">
+            <span>${escapeHtml(item.name)}</span>
+            <span class="loc-badge">${escapeHtml(badgeText)}</span>
+            ${item.custom ? `<span class="del-x" data-del="${item.id}" title="删除自定义项">×</span>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      poolSummaryEl.textContent = `参与转盘 ${activeOnly.length} / ${visibleAll.length} 项`;
+
+      poolListEl.querySelectorAll(".dish-chip").forEach(chip => {
+        chip.addEventListener("click", (e) => {
+          if (isSpinning) return;
+          const delId = e.target.dataset && e.target.dataset.del;
+          if (delId) {
+            e.stopPropagation();
+            allItems = allItems.filter(i => i.id !== delId);
+            excludedIds.delete(delId);
+            saveState();
+            showToast("已删除该自定义菜品");
+            refreshAll();
+            return;
+          }
+          const id = chip.dataset.id;
+          if (excludedIds.has(id)) {
+            excludedIds.delete(id);
+          } else {
+            excludedIds.add(id);
+          }
+          saveState();
+          refreshAll();
+        });
+      });
+    }
+
+    function renderHistory() {
+      if (!historyList.length) {
+        historyListEl.innerHTML = `<div class="empty-tip">还没有干饭记录，快转一圈试试手气吧 🎯</div>`;
+        return;
+      }
+      historyListEl.innerHTML = historyList.map(h => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(h.name)}</strong>
+            <small> · ${escapeHtml(h.place)}${h.floor ? " " + escapeHtml(h.floor) : ""}</small>
+          </div>
+          <small>${escapeHtml(h.time)}</small>
+        </div>
+      `).join("");
+    }
+
+    function updateModeHeader() {
+      if (isCanteenMode) {
+        wheelModeTitle.textContent = "🧭 第一步：先决定去哪个食堂";
+        wheelModeSub.textContent = "抽中食堂后，可直接一键跳转去转该食堂的菜品！";
+      } else {
+        const cat = CATEGORIES.find(c => c.id === currentCategory) || CATEGORIES[0];
+        wheelModeTitle.textContent = `${cat.icon} ${cat.name}`;
+        wheelModeSub.textContent = cat.desc;
+      }
+      activeCountTag.textContent = `当前 ${currentSlices.length} 项`;
+      soundToggleBtn.textContent = soundEnabled ? "🔊 音效：开" : "🔇 音效：关";
+    }
+
+    function refreshAll() {
+      currentSlices = getFilteredItems(false);
+      renderCategoryTabs();
+      renderPoolList();
+      renderHistory();
+      updateModeHeader();
+      drawWheel();
+    }
+
+    // =========================================================================
+    // 6. Canvas Wheel Drawing (Crisp High-DPI Journal Aesthetic)
+    // =========================================================================
+    function drawWheel() {
+      const size = wheelCanvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const outerRadius = size / 2 - 18;
+      const rimWidth = 22;
+      const wheelRadius = outerRadius - rimWidth;
+
+      ctx2d.clearRect(0, 0, size, size);
+
+      // Soft drop shadow behind wheel
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy + 6, outerRadius, 0, Math.PI * 2);
+      ctx2d.fillStyle = "rgba(84, 58, 36, 0.11)";
+      ctx2d.fill();
+      ctx2d.restore();
+
+      // Outer wooden / cream notebook rim
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+      ctx2d.fillStyle = "#F3E6D3";
+      ctx2d.fill();
+      ctx2d.lineWidth = 5;
+      ctx2d.strokeStyle = "#DFCBB1";
+      ctx2d.stroke();
+
+      // Decorative dots around outer rim
+      const dotCount = 24;
+      for (let i = 0; i < dotCount; i++) {
+        const a = (i / dotCount) * Math.PI * 2 + rotation * 0.25;
+        const dx = cx + Math.cos(a) * (outerRadius - rimWidth / 2);
+        const dy = cy + Math.sin(a) * (outerRadius - rimWidth / 2);
+        ctx2d.beginPath();
+        ctx2d.arc(dx, dy, 4.2, 0, Math.PI * 2);
+        ctx2d.fillStyle = i % 2 === 0 ? "#E06A52" : "#EFA93B";
+        ctx2d.fill();
+      }
+      ctx2d.restore();
+
+      const n = currentSlices.length;
+      if (n === 0) {
+        ctx2d.save();
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, wheelRadius, 0, Math.PI * 2);
+        ctx2d.fillStyle = "#FFFBF4";
+        ctx2d.fill();
+        ctx2d.fillStyle = "#9C8A7B";
+        ctx2d.font = "bold 30px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx2d.textAlign = "center";
+        ctx2d.textBaseline = "middle";
+        ctx2d.fillText("请先保留至少 1 个菜品", cx, cy - 18);
+        ctx2d.font = "22px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx2d.fillText("可在右侧恢复排除或添加新菜", cx, cy + 24);
+        ctx2d.restore();
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / n;
+
+      // Draw slices
+      for (let i = 0; i < n; i++) {
+        const startAngle = rotation + i * sliceAngle - Math.PI / 2;
+        const endAngle = startAngle + sliceAngle;
+        const color = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+
+        ctx2d.save();
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx, cy);
+        ctx2d.arc(cx, cy, wheelRadius, startAngle, endAngle);
+        ctx2d.closePath();
+        ctx2d.fillStyle = color;
+        ctx2d.fill();
+
+        // Warm divider line
+        ctx2d.lineWidth = n > 24 ? 1.8 : 3;
+        ctx2d.strokeStyle = "#FFFDF8";
+        ctx2d.stroke();
+
+        // Text label along radius
+        const midAngle = startAngle + sliceAngle / 2;
+        ctx2d.translate(cx, cy);
+        ctx2d.rotate(midAngle);
+
+        const label = currentSlices[i].name;
+        const fontSize = n <= 6 ? 32 : n <= 12 ? 25 : n <= 20 ? 20 : n <= 32 ? 16 : 13.5;
+        ctx2d.font = `800 ${fontSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+        ctx2d.fillStyle = "#3B2D24";
+        ctx2d.textAlign = "right";
+        ctx2d.textBaseline = "middle";
+
+        const maxLen = n > 24 ? 6 : 8;
+        const displayLabel = label.length > maxLen ? label.slice(0, maxLen - 1) + "…" : label;
+        ctx2d.fillText(displayLabel, wheelRadius - 24, 0);
+
+        // Subtle floor tag for small slice counts
+        if (n <= 10 && currentSlices[i].floor) {
+          ctx2d.font = `600 15px "PingFang SC", "Microsoft YaHei", sans-serif`;
+          ctx2d.fillStyle = "rgba(92, 72, 57, 0.72)";
+          ctx2d.fillText(currentSlices[i].floor, wheelRadius - 24, 24);
         }
-        Sound.playBell();
-        showToast('🔔 叮铃铃～ 让一让，鹈鹕船长出巡啦！');
+
+        ctx2d.restore();
       }
 
-      function triggerWheelie() {
-        state.wheelieActive = true;
-        state.wheelieTimer = 2.1;
-        state.happyTimer = Math.max(state.happyTimer, 2.1);
-        showToast('🎪 单轮翘头特技！平衡感满分！');
+      // Inner dashed ring accent
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, wheelRadius - 6, 0, Math.PI * 2);
+      ctx2d.setLineDash([7, 7]);
+      ctx2d.lineWidth = 2;
+      ctx2d.strokeStyle = "rgba(124, 104, 89, 0.25)";
+      ctx2d.stroke();
+      ctx2d.restore();
+    }
+
+    // =========================================================================
+    // 7. Spin Mechanics
+    // =========================================================================
+    function getIndexAtPointer(rot, count) {
+      const sliceAngle = (Math.PI * 2) / count;
+      // Pointer is at top (-PI/2), slice 0 starts at (rot - PI/2)
+      const normalized = (((-rot) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return Math.floor(normalized / sliceAngle) % count;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (currentSlices.length === 0) {
+        showToast("当前转盘没有菜品，请先恢复或添加！");
+        return;
+      }
+      if (currentSlices.length === 1) {
+        showResult(currentSlices[0]);
+        playWinSound();
+        launchConfetti();
+        return;
       }
 
-      function getBikeStageX() {
-        return 528 + state.sprintBlend * 18 + Math.sin(state.time * 1.3) * 6;
+      ensureAudio();
+      isSpinning = true;
+      centerSpinBtn.disabled = true;
+      spinBtn.disabled = true;
+      resultTicket.classList.remove("show");
+
+      const startRotation = rotation;
+      const extraTurns = 6 + Math.random() * 3.5; // 6 ~ 9.5 full turns
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetRotation = startRotation + extraTurns * Math.PI * 2 + randomOffset;
+
+      const duration = 4200 + Math.random() * 600;
+      const startTime = performance.now();
+      let lastTickIndex = getIndexAtPointer(startRotation, currentSlices.length);
+
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
       }
 
-      // =========================================================================
-      // 7. PHYSICS & KINEMATICS UPDATE STEP
-      // =========================================================================
-      function update(dt) {
-        state.time += dt;
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = easeOutQuart(progress);
+        rotation = startRotation + (targetRotation - startRotation) * eased;
 
-        // Target speed blend based on cruise mode
-        const modeFactor = state.cruiseMode === 'sprint' ? 1.65 : (state.cruiseMode === 'coast' ? 1.12 : 1.0);
-        const targetEff = state.speedMult * modeFactor;
-        state.effectiveSpeed += (targetEff - state.effectiveSpeed) * Math.min(1, dt * 6);
+        drawWheel();
 
-        const targetCoast = state.cruiseMode === 'coast' ? 1 : 0;
-        state.coastBlend += (targetCoast - state.coastBlend) * Math.min(1, dt * 6.5);
+        const currentIdx = getIndexAtPointer(rotation, currentSlices.length);
+        if (currentIdx !== lastTickIndex) {
+          lastTickIndex = currentIdx;
+          playTickSound();
+          wheelPointer.classList.add("tick");
+          setTimeout(() => wheelPointer.classList.remove("tick"), 60);
+        }
 
-        const targetSprint = state.cruiseMode === 'sprint' ? 1 : 0;
-        state.sprintBlend += (targetSprint - state.sprintBlend) * Math.min(1, dt * 6.0);
-
-        // Linear ground speed (px/s)
-        const groundLinearSpeed = 245 * state.effectiveSpeed;
-        const prevCrank = state.crankAngle;
-
-        state.worldDist += groundLinearSpeed * dt;
-        state.wheelAngle += (groundLinearSpeed / RIG.wheelR) * dt;
-
-        // Crank angular velocity: during coasting, cranks gently ease to horizontal rest!
-        if (state.cruiseMode === 'coast') {
-          // Ease crankAngle toward nearest horizontal (0 or PI)
-          const nearest = Math.round(state.crankAngle / Math.PI) * Math.PI;
-          state.crankAngle += (nearest - state.crankAngle) * Math.min(1, dt * 4.5);
+        if (progress < 1) {
+          requestAnimationFrame(animate);
         } else {
-          // Gear ratio: 1 crank turn advances wheel by ~1.95 turns (realistic cruiser gear!)
-          const crankOmega = (groundLinearSpeed / RIG.wheelR) / 1.85;
-          state.crankAngle += crankOmega * dt;
-        }
-
-        if (state.effectiveSpeed > 0.08) {
-          Sound.playFreewheelTick(state.wheelAngle);
-        }
-
-        // Wheelie spring dynamics around rear axle
-        const targetWheelie = state.wheelieTimer > 0 ? -0.34 : 0;
-        if (state.wheelieTimer > 0) {
-          state.wheelieTimer = Math.max(0, state.wheelieTimer - dt);
-        }
-        const wForce = (targetWheelie - state.wheelieAngle) * 68 - state.wheelieVel * 10.5;
-        state.wheelieVel += wForce * dt;
-        state.wheelieAngle += state.wheelieVel * dt;
-
-        // Timers
-        if (state.bellRingTimer > 0) state.bellRingTimer = Math.max(0, state.bellRingTimer - dt);
-        if (state.happyTimer > 0) state.happyTimer = Math.max(0, state.happyTimer - dt);
-
-        // Swallow animation down S-neck
-        if (state.swallowProgress >= 0) {
-          state.swallowProgress += dt * 1.45;
-          if (state.swallowProgress >= 1) {
-            state.swallowProgress = -1;
-          }
-        }
-        state.pouchBulge = Math.max(0, state.pouchBulge - dt * 0.85);
-
-        // Throat pouch spring-damper physics (driven by pedaling cadence & fish catch impulse)
-        const cadenceDrive = (state.crankAngle - prevCrank) / Math.max(dt, 0.001);
-        const bobDrive = Math.cos(2 * state.crankAngle) * Math.min(cadenceDrive, 12) * 1.5;
-        const springK = 105;
-        const damping = 7.2;
-        const pouchAcc = -springK * state.pouchY - damping * state.pouchVy + bobDrive * 16;
-        state.pouchVy += pouchAcc * dt;
-        state.pouchY += state.pouchVy * dt;
-        state.pouchY = Math.max(-14, Math.min(22, state.pouchY));
-
-        // Update flying fish trajectories & mouth anticipation
-        let wantOpenJaw = 0;
-        const bikeX = getBikeStageX();
-        // Current world target for pelican's open mouth (accounting for wheelie & sprint posture)
-        const mouthTargetX = bikeX + 74 + state.sprintBlend * 14 + state.wheelieAngle * 42;
-        const mouthTargetY = GROUND_Y - 287 + state.sprintBlend * 18 + state.wheelieAngle * 140;
-
-        for (let i = state.flyingFish.length - 1; i >= 0; i--) {
-          const f = state.flyingFish[i];
-          f.t += dt;
-          const u = Math.min(1, f.t / f.dur);
-          if (u > 0.28) {
-            wantOpenJaw = Math.max(wantOpenJaw, Math.sin(((u - 0.28) / 0.72) * Math.PI) * 0.62 + 0.2);
-          }
-          if (u >= 1) {
-            state.flyingFish.splice(i, 1);
-            // Fish lands right inside the elastic throat pouch!
-            state.pouchVy += 230;
-            state.pouchBulge = 1.0;
-            state.swallowProgress = 0.0;
-            state.happyTimer = 1.6;
-            state.fishEaten += 1;
-            document.getElementById('fishReadout').textContent = `${state.fishEaten} 条`;
-            Sound.playGulp();
-            // Little splash & heart particles
-            for (let k = 0; k < 5; k++) {
-              state.particles.push({
-                kind: k === 0 ? 'heart' : 'drop',
-                x: mouthTargetX + (Math.random() * 20 - 10),
-                y: mouthTargetY - 6,
-                vx: (Math.random() - 0.5) * 90,
-                vy: -60 - Math.random() * 70,
-                life: 0.85
-              });
-            }
-          }
-        }
-        state.jawOpen += (wantOpenJaw - state.jawOpen) * Math.min(1, dt * 16);
-
-        // Bell sound rings
-        for (let i = state.bellWaves.length - 1; i >= 0; i--) {
-          const w = state.bellWaves[i];
-          w.r += dt * 95;
-          w.alpha -= dt * 1.45;
-          if (w.alpha <= 0) state.bellWaves.splice(i, 1);
-        }
-
-        // Spawn tire breeze / dust puffs when moving briskly
-        if (state.effectiveSpeed > 0.7 && Math.random() < dt * (8 * state.effectiveSpeed)) {
-          state.particles.push({
-            kind: 'dust',
-            x: bikeX + RIG.HR.x - 10 + Math.random() * 18,
-            y: GROUND_Y - 3 - Math.random() * 6,
-            vx: -groundLinearSpeed * (0.55 + Math.random() * 0.25),
-            vy: -14 - Math.random() * 24,
-            r: 3 + Math.random() * 5,
-            life: 0.7 + Math.random() * 0.35
-          });
-        }
-
-        // Update particles
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const p = state.particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          if (p.kind === 'drop') p.vy += 240 * dt;
-          p.life -= dt * 1.25;
-          if (p.life <= 0) state.particles.splice(i, 1);
-        }
-
-        // Update clouds & seagulls
-        for (const c of state.clouds) {
-          c.x -= (c.spd + groundLinearSpeed * 0.045) * dt;
-          if (c.x < -160) c.x = W + 150;
-        }
-        for (const g of state.seagulls) {
-          g.x -= (g.spd + groundLinearSpeed * 0.08) * dt;
-          g.phase += dt * 6.2;
-          if (g.x < -90) g.x = W + 90;
-        }
-
-        // Update Verlet cloth scarf pinned to pelican's mid-neck
-        updateScarfPhysics(dt, groundLinearSpeed);
-
-        // Update telemetry UI
-        const rpm = state.cruiseMode === 'coast' ? 0 : Math.round(68 * state.effectiveSpeed);
-        document.getElementById('rpmReadout').textContent = `${rpm} RPM`;
-        document.getElementById('distReadout').textContent = `${(state.worldDist / 18000).toFixed(2)} km`;
-      }
-
-      function updateScarfPhysics(dt, windSpeed) {
-        const bikeX = getBikeStageX();
-        const pelvisBob = getPelvisBob();
-        // Anchor point on pelican neck in stage space (accounting for wheelie pivot around HR)
-        const localAnchorX = -3 + state.sprintBlend * 14;
-        const localAnchorY = -255 + pelvisBob * 0.85 + state.sprintBlend * 14;
-        const pivX = RIG.HR.x;
-        const pivY = RIG.HR.y;
-        const cosW = Math.cos(state.wheelieAngle);
-        const sinW = Math.sin(state.wheelieAngle);
-        const rotX = pivX + (localAnchorX - pivX) * cosW - (localAnchorY - pivY) * sinW;
-        const rotY = pivY + (localAnchorX - pivX) * sinW + (localAnchorY - pivY) * cosW;
-
-        const anchorX = bikeX + rotX;
-        const anchorY = GROUND_Y + rotY;
-
-        const nodes = state.scarfNodes;
-        nodes[0].x = anchorX;
-        nodes[0].y = anchorY;
-
-        const wind = Math.max(45, windSpeed * 0.72);
-        for (let i = 1; i < nodes.length; i++) {
-          const n = nodes[i];
-          const vx = (n.x - n.ox) * 0.88;
-          const vy = (n.y - n.oy) * 0.88;
-          n.ox = n.x;
-          n.oy = n.y;
-          const flutter = Math.sin(state.time * 13 - i * 0.75) * (1.8 + wind * 0.014);
-          n.x += vx - wind * dt * 0.42;
-          n.y += vy + (24 * dt) + flutter * dt * 16;
-        }
-
-        const segLen = 10.5;
-        for (let iter = 0; iter < 5; iter++) {
-          nodes[0].x = anchorX;
-          nodes[0].y = anchorY;
-          for (let i = 0; i < nodes.length - 1; i++) {
-            const a = nodes[i];
-            const b = nodes[i + 1];
-            const dx = b.x - a.x;
-            const dy = b.y - a.y;
-            const d = Math.hypot(dx, dy) || 0.001;
-            const diff = (d - segLen) / d;
-            if (i === 0) {
-              b.x -= dx * diff;
-              b.y -= dy * diff;
-            } else {
-              a.x += dx * diff * 0.5;
-              a.y += dy * diff * 0.5;
-              b.x -= dx * diff * 0.5;
-              b.y -= dy * diff * 0.5;
-            }
-          }
+          isSpinning = false;
+          centerSpinBtn.disabled = false;
+          spinBtn.disabled = false;
+          const winnerIdx = getIndexAtPointer(rotation, currentSlices.length);
+          const winner = currentSlices[winnerIdx];
+          playWinSound();
+          launchConfetti();
+          showResult(winner);
         }
       }
 
-      function getPelvisBob() {
-        const pedalAmp = 1 - state.coastBlend * 0.75;
-        return Math.sin(2 * state.crankAngle - 0.35) * 3.6 * pedalAmp + Math.sin(state.time * 3.2) * 0.8;
-      }
+      requestAnimationFrame(animate);
+    }
 
-      // =========================================================================
-      // 8. PAINTERLY VECTOR RENDERING ENGINE (Environment -> Bike -> Pelican)
-      // =========================================================================
-      const PALETTES = {
-        day: {
-          skyTop: '#3898ec',
-          skyMid: '#7cc8f8',
-          skyHorizon: '#dff4ff',
-          seaFar: '#1678a8',
-          seaMid: '#2196c4',
-          seaNear: '#39b2d9',
-          foam: 'rgba(255,255,255,0.68)',
-          cape: '#5b8a72',
-          boardTop: '#d7a876',
-          boardSide: '#a77749',
-          plankLine: 'rgba(92, 56, 24, 0.28)',
-          rail: '#e6eef5',
-          railShadow: '#9db4c8',
-          sunColor: '#fff7cc'
-        },
-        sunset: {
-          skyTop: '#2c1e4a',
-          skyMid: '#b84b62',
-          skyHorizon: '#ffbe6b',
-          seaFar: '#4c2656',
-          seaMid: '#883c62',
-          seaNear: '#cc5e58',
-          foam: 'rgba(255, 224, 178, 0.55)',
-          cape: '#3b2442',
-          boardTop: '#b97a57',
-          boardSide: '#784733',
-          plankLine: 'rgba(55, 24, 15, 0.35)',
-          rail: '#d99b82',
-          railShadow: '#7f4d47',
-          sunColor: '#ff7b47'
-        },
-        night: {
-          skyTop: '#070d1c',
-          skyMid: '#10203d',
-          skyHorizon: '#1d3a5f',
-          seaFar: '#09192e',
-          seaMid: '#0e2744',
-          seaNear: '#153759',
-          foam: 'rgba(165, 218, 255, 0.26)',
-          cape: '#0b192c',
-          boardTop: '#4c5b6e',
-          boardSide: '#2c3645',
-          plankLine: 'rgba(10, 16, 26, 0.48)',
-          rail: '#6d8299',
-          railShadow: '#394859',
-          sunColor: '#fef9c3'
-        }
+    function showResult(item) {
+      lastResult = item;
+      resultTicket.classList.add("show");
+
+      if (isCanteenMode) {
+        ticketKicker.textContent = "🧭 青岛理工大学 · 食堂命运签";
+        ticketDish.textContent = item.name;
+        ticketMeta.innerHTML = `
+          <span class="meta-tag">${escapeHtml(item.place)}</span>
+          <span class="meta-tag floor">${escapeHtml(item.floor)}</span>
+        `;
+        ticketNote.textContent = item.note;
+        confirmEatBtn.style.display = "none";
+        excludeWinnerBtn.style.display = "none";
+        jumpCanteenBtn.style.display = "inline-flex";
+      } else {
+        const mealLabel = item.meal === "breakfast" ? "🌅 早餐推荐" : item.meal === "both" ? "🕒 早/午/晚餐" : "☀️ 午晚餐";
+        ticketKicker.textContent = "🎉 青岛理工大学 · 今日干饭签";
+        ticketDish.textContent = item.name;
+        ticketMeta.innerHTML = `
+          <span class="meta-tag">📍 ${escapeHtml(item.place)}</span>
+          ${item.floor ? `<span class="meta-tag floor">${escapeHtml(item.floor)}</span>` : ""}
+          <span class="meta-tag">${mealLabel}</span>
+        `;
+        ticketNote.textContent = item.note || "今天也要好好吃饭呀！";
+        confirmEatBtn.style.display = "inline-flex";
+        confirmEatBtn.textContent = "✓ 就吃这个！";
+        confirmEatBtn.disabled = false;
+        excludeWinnerBtn.style.display = "inline-flex";
+        jumpCanteenBtn.style.display = "none";
+      }
+    }
+
+    // =========================================================================
+    // 8. Confetti Celebration
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiRunning = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#E06A52", "#EFA93B", "#6E9E7B", "#6A97C9", "#B8799A", "#F6C2B5"];
+      for (let i = 0; i < 75; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+          y: window.innerHeight * 0.36,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(renderConfetti);
+      }
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vRot;
+        p.life -= 0.011;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 40);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(renderConfetti);
+      } else {
+        confettiRunning = false;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 9. Event Listeners
+    // =========================================================================
+    centerSpinBtn.addEventListener("click", spinWheel);
+    spinBtn.addEventListener("click", spinWheel);
+    wheelCanvas.addEventListener("click", spinWheel);
+
+    shuffleBtn.addEventListener("click", () => {
+      if (isSpinning || currentSlices.length < 2) return;
+      for (let i = currentSlices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentSlices[i], currentSlices[j]] = [currentSlices[j], currentSlices[i]];
+      }
+      drawWheel();
+      showToast("已重新洗牌转盘顺序 🔀");
+    });
+
+    douyinModeBtn.addEventListener("click", () => {
+      const active = document.body.classList.toggle("douyin-mode");
+      douyinModeBtn.classList.toggle("active", active);
+      douyinModeBtn.textContent = active ? "✕ 退出录屏模式" : "📱 抖音录屏模式";
+      showToast(active ? "已进入抖音纯净竖屏模式 📱 方便直接截屏/录屏" : "已恢复完整编辑模式");
+    });
+
+    canteenModeBtn.addEventListener("click", () => {
+      if (isSpinning) return;
+      isCanteenMode = !isCanteenMode;
+      canteenModeBtn.classList.toggle("active", isCanteenMode);
+      resultTicket.classList.remove("show");
+      refreshAll();
+      showToast(isCanteenMode ? "已切换到「先选食堂模式」🧭" : "已返回菜品大转盘 🍱");
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      saveState();
+      updateModeHeader();
+      showToast(soundEnabled ? "音效已开启 🔊" : "已静音 🔇");
+    });
+
+    mealFiltersEl.querySelectorAll(".meal-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isSpinning) return;
+        isCanteenMode = false;
+        canteenModeBtn.classList.remove("active");
+        mealFiltersEl.querySelectorAll(".meal-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMeal = btn.dataset.meal;
+        resultTicket.classList.remove("show");
+        refreshAll();
+      });
+    });
+
+    confirmEatBtn.addEventListener("click", () => {
+      if (!lastResult) return;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      historyList.unshift({
+        name: lastResult.name,
+        place: lastResult.place,
+        floor: lastResult.floor || "",
+        time: `${now.getMonth() + 1}/${now.getDate()} ${timeStr}`
+      });
+      saveState();
+      renderHistory();
+      confirmEatBtn.textContent = "✓ 已记入手账";
+      confirmEatBtn.disabled = true;
+      showToast(`出发去吃「${lastResult.name}」啦！🎉`);
+    });
+
+    spinAgainBtn.addEventListener("click", spinWheel);
+
+    excludeWinnerBtn.addEventListener("click", () => {
+      if (!lastResult || isCanteenMode) return;
+      excludedIds.add(lastResult.id);
+      saveState();
+      resultTicket.classList.remove("show");
+      refreshAll();
+      showToast(`已暂时排除「${lastResult.name}」，可以再转一次`);
+    });
+
+    jumpCanteenBtn.addEventListener("click", () => {
+      if (!lastResult || !lastResult.targetCategory) return;
+      isCanteenMode = false;
+      canteenModeBtn.classList.remove("active");
+      currentCategory = lastResult.targetCategory;
+      resultTicket.classList.remove("show");
+      refreshAll();
+      showToast(`已切换到「${CATEGORIES.find(c => c.id === currentCategory)?.name}」，开转！`);
+    });
+
+    restoreExcludedBtn.addEventListener("click", () => {
+      if (excludedIds.size === 0) {
+        showToast("当前没有被排除的菜品");
+        return;
+      }
+      excludedIds.clear();
+      saveState();
+      refreshAll();
+      showToast("已恢复全部被排除的菜品 ✨");
+    });
+
+    resetDefaultBtn.addEventListener("click", () => {
+      if (!confirm("确定重置为默认青理黄岛校区菜单吗？（自定义添加的菜品也会被清空）")) return;
+      allItems = structuredClone(DEFAULT_ITEMS);
+      excludedIds.clear();
+      saveState();
+      resultTicket.classList.remove("show");
+      refreshAll();
+      showToast("已恢复默认菜单");
+    });
+
+    addDishForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = newDishName.value.trim();
+      if (!name) return;
+      const catId = newDishCategory.value;
+      const catObj = CATEGORIES.find(c => c.id === catId);
+      const floor = newDishFloor.value.trim();
+      const meal = newDishMeal.value;
+
+      const newItem = {
+        id: "custom-" + Date.now(),
+        name,
+        category: catId,
+        place: catObj ? catObj.name : "校内门店",
+        floor,
+        meal,
+        note: "同学手动补录的私藏宝藏美食 ✨",
+        custom: true
       };
 
-      function render() {
-        const pal = PALETTES[state.theme];
-        ctx.clearRect(0, 0, W, H);
+      allItems.unshift(newItem);
+      saveState();
+      newDishName.value = "";
+      newDishFloor.value = "";
 
-        // 1. Sky & Celestial Bodies
-        drawSkyAndCelestial(pal);
-
-        // 2. Distant Headland, Lighthouse & Ocean Waves
-        drawCoastalHorizonAndSea(pal);
-
-        // 3. Coastal Promenade Railing, Palms & Signposts
-        drawBoardwalkEnvironment(pal);
-
-        // 4. Pelican + Cruiser Bicycle Assembly
-        const bikeX = getBikeStageX();
-        drawShadowOnBoardwalk(bikeX);
-
-        // Night headlamp beam under/ahead of front wheel
-        if (state.theme === 'night') {
-          drawHeadlampBeam(bikeX);
-        }
-
-        ctx.save();
-        ctx.translate(bikeX, GROUND_Y);
-        // Apply wheelie pivot around rear hub HR
-        ctx.translate(RIG.HR.x, RIG.HR.y);
-        ctx.rotate(state.wheelieAngle);
-        ctx.translate(-RIG.HR.x, -RIG.HR.y);
-
-        drawPelicanAndBicycleRig();
-        ctx.restore();
-
-        // 5. World-space Verlet Scarf (drawn crisp over neck/chest!)
-        if (state.wearScarf) {
-          drawVerletScarf();
-        }
-
-        // 6. Flying Fish, Bell Sound Rings & Breeze Particles
-        drawFlyingFish(bikeX);
-        drawEffectsAndParticles();
-
-        // 7. Speed lines during Sprint
-        if (state.sprintBlend > 0.12) {
-          drawSprintSpeedLines(state.sprintBlend);
-        }
+      if (isCanteenMode) {
+        isCanteenMode = false;
+        canteenModeBtn.classList.remove("active");
       }
-
-      function drawSkyAndCelestial(pal) {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, 365);
-        skyGrad.addColorStop(0, pal.skyTop);
-        skyGrad.addColorStop(0.58, pal.skyMid);
-        skyGrad.addColorStop(1, pal.skyHorizon);
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, 370);
-
-        if (state.theme === 'night') {
-          // Twinkling stars
-          for (const st of state.stars) {
-            const alpha = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 1.8 + st.twinkle));
-            ctx.fillStyle = `rgba(255, 253, 240, ${alpha.toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Glowing crescent moon
-          ctx.save();
-          ctx.translate(880, 92);
-          const moonGlow = ctx.createRadialGradient(0, 0, 14, 0, 0, 74);
-          moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.36)');
-          moonGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
-          ctx.fillStyle = moonGlow;
-          ctx.beginPath();
-          ctx.arc(0, 0, 74, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#fef9c3';
-          ctx.beginPath();
-          ctx.arc(0, 0, 25, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = pal.skyTop;
-          ctx.beginPath();
-          ctx.arc(10, -6, 22, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        } else {
-          // Sun (High warm sun in day, dramatic low glowing sun in sunset)
-          const sunX = state.theme === 'sunset' ? 830 : 895;
-          const sunY = state.theme === 'sunset' ? 286 : 92;
-          const sunR = state.theme === 'sunset' ? 54 : 36;
-
-          const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3.2);
-          glow.addColorStop(0, state.theme === 'sunset' ? 'rgba(255, 170, 90, 0.65)' : 'rgba(255, 252, 210, 0.6)');
-          glow.addColorStop(1, 'rgba(255, 200, 120, 0)');
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, sunR * 3.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = pal.sunColor;
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Fluffy parallax clouds
-        for (const c of state.clouds) {
-          drawCloud(c.x, c.y, c.s);
-        }
-
-        // Distant flapping seagulls
-        ctx.strokeStyle = state.theme === 'night' ? 'rgba(203, 213, 225, 0.55)' : (state.theme === 'sunset' ? '#4a1d35' : '#3b6990');
-        ctx.lineWidth = 2.1;
-        ctx.lineCap = 'round';
-        for (const g of state.seagulls) {
-          const flap = Math.sin(g.phase) * 7 * g.s;
-          ctx.beginPath();
-          ctx.moveTo(g.x - 13 * g.s, g.y + flap);
-          ctx.quadraticCurveTo(g.x - 6 * g.s, g.y - 6 * g.s + flap * 0.3, g.x, g.y);
-          ctx.quadraticCurveTo(g.x + 6 * g.s, g.y - 6 * g.s + flap * 0.3, g.x + 13 * g.s, g.y + flap);
-          ctx.stroke();
-        }
+      if (currentCategory !== "all" && currentCategory !== catId) {
+        currentCategory = catId;
       }
-
-      function drawCloud(x, y, s) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(s, s);
-        ctx.fillStyle = state.theme === 'day'
-          ? 'rgba(255, 255, 255, 0.86)'
-          : (state.theme === 'sunset' ? 'rgba(255, 198, 165, 0.48)' : 'rgba(148, 163, 184, 0.14)');
-        ctx.beginPath();
-        ctx.moveTo(-48, 14);
-        ctx.arc(-28, 4, 20, Math.PI * 0.5, Math.PI * 1.55);
-        ctx.arc(-4, -8, 25, Math.PI * 0.95, Math.PI * 1.92);
-        ctx.arc(24, 0, 20, Math.PI * 1.15, Math.PI * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawCoastalHorizonAndSea(pal) {
-        // Distant headland & lighthouse slowly parallaxing
-        const capeX = ((220 - state.worldDist * 0.03) % (W + 500) + (W + 500)) % (W + 500) - 220;
-        ctx.fillStyle = pal.cape;
-        ctx.beginPath();
-        ctx.moveTo(capeX - 180, 342);
-        ctx.quadraticCurveTo(capeX - 40, 292, capeX + 95, 314);
-        ctx.quadraticCurveTo(capeX + 165, 325, capeX + 205, 342);
-        ctx.closePath();
-        ctx.fill();
-
-        // Striped Red & White Lighthouse on headland
-        const lx = capeX + 92;
-        const ly = 316;
-        ctx.save();
-        // Tower
-        ctx.fillStyle = state.theme === 'night' ? '#cbd5e1' : '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(lx - 9, ly);
-        ctx.lineTo(lx - 6, ly - 54);
-        ctx.lineTo(lx + 6, ly - 54);
-        ctx.lineTo(lx + 9, ly);
-        ctx.closePath();
-        ctx.fill();
-
-        // Red stripes
-        ctx.fillStyle = state.theme === 'night' ? '#991b1b' : '#ef4444';
-        ctx.fillRect(lx - 7.5, ly - 40, 15, 11);
-        ctx.fillRect(lx - 8.2, ly - 18, 16.4, 11);
-
-        // Lantern dome
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(lx - 5, ly - 63, 10, 9);
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.moveTo(lx - 7, ly - 63);
-        ctx.lineTo(lx, ly - 72);
-        ctx.lineTo(lx + 7, ly - 63);
-        ctx.closePath();
-        ctx.fill();
-
-        // Sweeping lighthouse light beam at night!
-        if (state.theme === 'night') {
-          const sweep = Math.sin(state.time * 0.9) * 0.22 - 0.08;
-          ctx.save();
-          ctx.translate(lx, ly - 59);
-          ctx.rotate(sweep);
-          const beamGrad = ctx.createLinearGradient(0, 0, 420, 0);
-          beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
-          beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-          ctx.fillStyle = beamGrad;
-          ctx.beginPath();
-          ctx.moveTo(0, -2);
-          ctx.lineTo(420, -48);
-          ctx.lineTo(420, 48);
-          ctx.lineTo(0, 2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-        ctx.restore();
-
-        // Three parallax ocean layers
-        const seaLayers = [
-          { y: 340, h: 42, color: pal.seaFar, spd: 0.14, amp: 3.5, freq: 0.018 },
-          { y: 372, h: 48, color: pal.seaMid, spd: 0.28, amp: 5.0, freq: 0.024 },
-          { y: 408, h: 66, color: pal.seaNear, spd: 0.48, amp: 6.2, freq: 0.03 }
-        ];
-
-        for (const layer of seaLayers) {
-          ctx.fillStyle = layer.color;
-          ctx.beginPath();
-          ctx.moveTo(0, H);
-          const scroll = state.worldDist * layer.spd;
-          for (let x = 0; x <= W + 24; x += 24) {
-            const wy = layer.y + Math.sin((x + scroll) * layer.freq + state.time * 1.8) * layer.amp;
-            ctx.lineTo(x, wy);
-          }
-          ctx.lineTo(W, H);
-          ctx.closePath();
-          ctx.fill();
-
-          // Sparkling foam crests
-          ctx.strokeStyle = pal.foam;
-          ctx.lineWidth = 2;
-          for (let i = 0; i < 7; i++) {
-            const wx = (((i * 190 - scroll * 1.15) % (W + 160)) + (W + 160)) % (W + 160) - 80;
-            const wy = layer.y + 12 + (i % 2) * 8;
-            ctx.beginPath();
-            ctx.moveTo(wx, wy);
-            ctx.quadraticCurveTo(wx + 18, wy - 3, wx + 36, wy);
-            ctx.stroke();
-          }
-        }
-
-        // Sunset shimmering reflection column on sea
-        if (state.theme === 'sunset') {
-          for (let i = 0; i < 11; i++) {
-            const ry = 346 + i * 10.5;
-            const rw = 26 + i * 7 + Math.sin(state.time * 4 + i) * 10;
-            ctx.fillStyle = `rgba(255, 208, 125, ${0.42 - i * 0.028})`;
-            ctx.beginPath();
-            ctx.roundRect(830 - rw * 0.5, ry, rw, 4, 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      function drawBoardwalkEnvironment(pal) {
-        // Distant sailboat on ocean
-        const boatX = ((820 - state.worldDist * 0.09) % (W + 260) + (W + 260)) % (W + 260) - 130;
-        const boatY = 348 + Math.sin(state.time * 2.1) * 2;
-        ctx.save();
-        ctx.translate(boatX, boatY);
-        ctx.fillStyle = state.theme === 'night' ? '#94a3b8' : '#fffdf7';
-        ctx.beginPath();
-        ctx.moveTo(0, -28);
-        ctx.lineTo(14, -4);
-        ctx.lineTo(0, -4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-2, -23);
-        ctx.lineTo(-12, -4);
-        ctx.lineTo(-2, -4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = state.theme === 'sunset' ? '#451a2b' : '#dc2626';
-        ctx.beginPath();
-        ctx.moveTo(-15, -2);
-        ctx.lineTo(17, -2);
-        ctx.lineTo(12, 4);
-        ctx.lineTo(-11, 4);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // Wooden seaside railing posts scrolling in mid-foreground
-        const postSpacing = 148;
-        const railOffset = state.worldDist % postSpacing;
-
-        // Horizontal wooden/painted boardwalk rails
-        ctx.fillStyle = pal.railShadow;
-        ctx.fillRect(0, 442, W, 7);
-        ctx.fillStyle = pal.rail;
-        ctx.fillRect(0, 439, W, 6);
-
-        ctx.fillStyle = pal.railShadow;
-        ctx.fillRect(0, 468, W, 5);
-        ctx.fillStyle = pal.rail;
-        ctx.fillRect(0, 466, W, 5);
-
-        for (let x = -railOffset; x < W + postSpacing; x += postSpacing) {
-          ctx.fillStyle = pal.railShadow;
-          ctx.fillRect(x + 4, 428, 12, 62);
-          ctx.fillStyle = pal.rail;
-          ctx.fillRect(x, 428, 10, 62);
-          // Cute rounded post cap
-          ctx.beginPath();
-          ctx.arc(x + 6, 428, 7, Math.PI, 0);
-          ctx.fill();
-        }
-
-        // Cute wooden milestone sign scrolling past occasionally
-        const signPeriod = 1350;
-        const signX = ((1050 - (state.worldDist % signPeriod)) + signPeriod) % signPeriod - 120;
-        if (signX > -120 && signX < W + 120) {
-          ctx.save();
-          ctx.translate(signX, 486);
-          ctx.fillStyle = '#6b4423';
-          ctx.fillRect(-4, -84, 8, 84);
-          ctx.fillStyle = state.theme === 'night' ? '#334155' : '#fef3c7';
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(-48, -78, 96, 30, 6);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = state.theme === 'night' ? '#e2e8f0' : '#78350f';
-          ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('🐟 鲜鱼码头 →', 0, -59);
-          ctx.restore();
-        }
-
-        // Main Boardwalk Deck Surface (GROUND_Y = 504 down to H = 620)
-        const deckGrad = ctx.createLinearGradient(0, 486, 0, H);
-        deckGrad.addColorStop(0, pal.boardTop);
-        deckGrad.addColorStop(0.24, pal.boardTop);
-        deckGrad.addColorStop(1, pal.boardSide);
-        ctx.fillStyle = deckGrad;
-        ctx.fillRect(0, 486, W, H - 486);
-
-        // Top curb highlight
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(0, 486, W, 3);
-
-        // Perspective wooden boardwalk plank seams scrolling at exact ground speed!
-        const plankW = 64;
-        const plankOffset = state.worldDist % plankW;
-        ctx.strokeStyle = pal.plankLine;
-        ctx.lineWidth = 2;
-        for (let x = -plankOffset; x < W + plankW; x += plankW) {
-          ctx.beginPath();
-          ctx.moveTo(x, 486);
-          ctx.lineTo(x - 36, H);
-          ctx.stroke();
-
-          // Tiny brass deck nail heads
-          ctx.fillStyle = pal.plankLine;
-          ctx.beginPath();
-          ctx.arc(x + 14, 496, 1.8, 0, Math.PI * 2);
-          ctx.arc(x - 14, H - 14, 2.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      function drawShadowOnBoardwalk(bikeX) {
-        ctx.save();
-        ctx.fillStyle = state.theme === 'night' ? 'rgba(4, 9, 18, 0.45)' : 'rgba(62, 37, 16, 0.24)';
-        // Rear tire & frame shadow
-        ctx.beginPath();
-        ctx.ellipse(bikeX - 6, GROUND_Y + 4, 178, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawHeadlampBeam(bikeX) {
-        ctx.save();
-        ctx.translate(bikeX, GROUND_Y);
-        ctx.translate(RIG.HR.x, RIG.HR.y);
-        ctx.rotate(state.wheelieAngle);
-        ctx.translate(-RIG.HR.x, -RIG.HR.y);
-
-        const lx = RIG.HTB.x + 12;
-        const ly = RIG.HTB.y - 8;
-        const beam = ctx.createLinearGradient(lx, ly, lx + 340, ly + 170);
-        beam.addColorStop(0, 'rgba(254, 240, 138, 0.52)');
-        beam.addColorStop(0.55, 'rgba(254, 240, 138, 0.16)');
-        beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
-        ctx.fillStyle = beam;
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx + 360, ly + 85);
-        ctx.lineTo(lx + 320, ly + 178);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 9. COMPLETE PELICAN + BICYCLE LAYERED VECTOR RIG
-      // =========================================================================
-      function drawPelicanAndBicycleRig() {
-        const pelvisBob = getPelvisBob();
-        const sprint = state.sprintBlend;
-        const coast = state.coastBlend;
-
-        // Compute both pedal positions in local bike coordinates
-        const nearPedal = {
-          x: RIG.BB.x + RIG.crankR * Math.cos(state.crankAngle),
-          y: RIG.BB.y + RIG.crankR * Math.sin(state.crankAngle)
-        };
-        const farPedal = {
-          x: RIG.BB.x + RIG.crankR * Math.cos(state.crankAngle + Math.PI),
-          y: RIG.BB.y + RIG.crankR * Math.sin(state.crankAngle + Math.PI)
-        };
-
-        // Joyful feet-up coasting target positions (legs stretched carefree forward past fork!)
-        const coastFootNear = { x: 86, y: -112 + Math.sin(state.time * 4) * 4 };
-        const coastFootFar = { x: 96, y: -120 + Math.sin(state.time * 4 + 0.6) * 4 };
-
-        const effNearFoot = {
-          x: nearPedal.x * (1 - coast) + coastFootNear.x * coast,
-          y: nearPedal.y * (1 - coast) + coastFootNear.y * coast
-        };
-        const effFarFoot = {
-          x: farPedal.x * (1 - coast) + coastFootFar.x * coast,
-          y: farPedal.y * (1 - coast) + coastFootFar.y * coast
-        };
-
-        const hipNear = { x: -45 + sprint * 5, y: -186 + pelvisBob };
-        const hipFar = { x: -39 + sprint * 5, y: -190 + pelvisBob };
-
-        // Foot pitch angle
-        const nearFootPitch = (0.16 * Math.cos(state.crankAngle)) * (1 - coast) + (-0.42) * coast;
-        const farFootPitch = (0.16 * Math.cos(state.crankAngle + Math.PI)) * (1 - coast) + (-0.42) * coast;
-
-        // Ankle target offset slightly behind & above pedal center so webbed toes rest across pedal!
-        const ankleNearTarget = {
-          x: effNearFoot.x - 8 * Math.cos(nearFootPitch) - 9 * Math.sin(nearFootPitch),
-          y: effNearFoot.y - 8 * Math.sin(nearFootPitch) + -9 * Math.cos(nearFootPitch)
-        };
-        const ankleFarTarget = {
-          x: effFarFoot.x - 8 * Math.cos(farFootPitch) - 9 * Math.sin(farFootPitch),
-          y: effFarFoot.y - 8 * Math.sin(farFootPitch) + -9 * Math.cos(farFootPitch)
-        };
-
-        // Solve 2-bone IK for both legs (forward-bending avian knee inside/below feather cuff!)
-        const ikFarLeg = solveIK(hipFar.x, hipFar.y, ankleFarTarget.x, ankleFarTarget.y, 76, 78, +1);
-        const ikNearLeg = solveIK(hipNear.x, hipNear.y, ankleNearTarget.x, ankleNearTarget.y, 78, 80, +1);
-
-        // Solve 2-bone IK for wings reaching to cruiser handlebars!
-        const shoulderFar = { x: -7 + sprint * 12, y: -232 + pelvisBob + sprint * 12 };
-        const shoulderNear = { x: -13 + sprint * 12, y: -226 + pelvisBob + sprint * 12 };
-
-        // Near wing flicks over to brass bell when ringing!
-        const bellFlick = state.bellRingTimer > 0 ? Math.sin((state.bellRingTimer / 0.55) * Math.PI) : 0;
-        const nearHandTarget = {
-          x: RIG.gripNear.x * (1 - bellFlick) + (RIG.bellPos.x - 3) * bellFlick,
-          y: RIG.gripNear.y * (1 - bellFlick) + (RIG.bellPos.y - 5) * bellFlick
-        };
-
-        const ikFarWing = solveIK(shoulderFar.x, shoulderFar.y, RIG.gripFar.x, RIG.gripFar.y, 46, 58, -1);
-        const ikNearWing = solveIK(shoulderNear.x, shoulderNear.y, nearHandTarget.x, nearHandTarget.y, 47, 59, -1);
-
-        // ---------------- PAINTER'S ALGORITHM Z-ORDER ----------------
-        // Layer 1: Far Wing, Far Crank & Far Pelican Leg
-        drawWing(shoulderFar, ikFarWing, true);
-        drawCrankAndPedal(farPedal, true);
-        drawPelicanLeg(hipFar, ikFarLeg, effFarFoot, farFootPitch, true);
-
-        // Layer 2: Bicycle Wheels, Fenders, Frame, Chainring, Basket & Far Handlebar
-        drawWheel(RIG.HR.x, RIG.HR.y);
-        drawWheel(RIG.HF.x, RIG.HF.y);
-        drawFenders();
-        drawFarHandlebar();
-        drawWickerBasketWithFish();
-        drawDiamondCruiserFrame();
-        drawDrivetrain();
-        drawLeatherSaddle();
-
-        // Layer 3: Pelican Plump Body, Tail, S-Neck, Head, Crest, Beak & Elastic Pouch
-        drawPelicanTorsoAndTail(pelvisBob, sprint);
-        drawPelicanNeckHeadAndPouch(pelvisBob, sprint);
-
-        // Layer 4: Near Crank, Near Pedal & Near Pelican Leg
-        drawCrankAndPedal(nearPedal, false);
-        drawPelicanLeg(hipNear, ikNearLeg, effNearFoot, nearFootPitch, false);
-
-        // Layer 5: Near Handlebar, Brass Bell & Near Wing Feathers Wrapped on Grip
-        drawNearHandlebarAndBell();
-        drawWing(shoulderNear, ikNearWing, false);
-
-        // Optional Layer 6: Educational IK & Physics Skeleton Overlay
-        if (state.showIK) {
-          drawIKDebugOverlay(hipNear, ikNearLeg, hipFar, ikFarLeg, shoulderNear, ikNearWing, nearPedal);
-        }
-      }
-
-      function drawWheel(cx, cy) {
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        // Spinning spokes (16 crisp stainless spokes)
-        ctx.save();
-        ctx.rotate(state.wheelAngle);
-        ctx.strokeStyle = state.theme === 'night' ? 'rgba(203, 213, 225, 0.52)' : 'rgba(226, 232, 240, 0.88)';
-        ctx.lineWidth = 1.45;
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a + 0.25) * 6, Math.sin(a + 0.25) * 6);
-          ctx.lineTo(Math.cos(a) * (RIG.rimR - 2), Math.sin(a) * (RIG.rimR - 2));
-          ctx.stroke();
-        }
-        // Valve stem / motion glint
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, RIG.rimR * 0.68, 0.2, 0.85);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, RIG.rimR * 0.68, Math.PI + 0.2, Math.PI + 0.85);
-        ctx.stroke();
-        ctx.restore();
-
-        // Metallic alloy rim
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, RIG.rimR, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Cream vintage whitewall inner sidewall
-        ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, RIG.rimR + 3.2, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Charcoal cruiser rubber tire tread
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 6.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, RIG.wheelR - 2.5, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Center chrome hub
-        ctx.fillStyle = '#94a3b8';
-        ctx.beginPath();
-        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(-1.5, -1.5, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      function drawFenders() {
-        ctx.save();
-        ctx.lineCap = 'round';
-        // Rear seafoam cruiser fender
-        ctx.strokeStyle = '#0f766e';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(RIG.HR.x, RIG.HR.y, RIG.wheelR + 5, Math.PI * 0.96, Math.PI * 1.78);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#2dd4bf';
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.arc(RIG.HR.x, RIG.HR.y, RIG.wheelR + 5, Math.PI * 0.97, Math.PI * 1.77);
-        ctx.stroke();
-
-        // Front seafoam cruiser fender
-        ctx.strokeStyle = '#0f766e';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(RIG.HF.x, RIG.HF.y, RIG.wheelR + 5, Math.PI * 1.06, Math.PI * 1.72);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#2dd4bf';
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.arc(RIG.HF.x, RIG.HF.y, RIG.wheelR + 5, Math.PI * 1.07, Math.PI * 1.71);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawDiamondCruiserFrame() {
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        const drawTube = (x1, y1, x2, y2, w, cx, cy) => {
-          // Dark teal outline/under-shadow
-          ctx.strokeStyle = '#0d5c63';
-          ctx.lineWidth = w + 3.2;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy, x2, y2);
-          else ctx.lineTo(x2, y2);
-          ctx.stroke();
-
-          // Main turquoise-teal enamel paint
-          ctx.strokeStyle = '#14b8a6';
-          ctx.lineWidth = w;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy, x2, y2);
-          else ctx.lineTo(x2, y2);
-          ctx.stroke();
-
-          // Top specular enamel highlight
-          ctx.strokeStyle = '#99f6e4';
-          ctx.lineWidth = w * 0.26;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1 - 1.2);
-          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy - 1.2, x2, y2 - 1.2);
-          else ctx.lineTo(x2, y2 - 1.2);
-          ctx.stroke();
-        };
-
-        // Chrome seatpost & gooseneck stem first
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(RIG.ST.x, RIG.ST.y);
-        ctx.lineTo(RIG.saddle.x, RIG.saddle.y + 3);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(RIG.HTT.x, RIG.HTT.y);
-        ctx.lineTo(66, -197);
-        ctx.lineTo(75, -199);
-        ctx.stroke();
-
-        // Rear triangle: Chain stay & Seat stay
-        drawTube(RIG.HR.x, RIG.HR.y, RIG.BB.x, RIG.BB.y, 6.2);
-        drawTube(RIG.HR.x, RIG.HR.y, RIG.ST.x, RIG.ST.y, 5.6);
-
-        // Seat tube
-        drawTube(RIG.BB.x, RIG.BB.y, RIG.ST.x, RIG.ST.y, 8.0);
-
-        // Curved cruiser Down tube
-        drawTube(RIG.BB.x, RIG.BB.y, RIG.HTB.x, RIG.HTB.y, 8.4, 42, -92);
-
-        // Arched vintage Cruiser Top tube + inner gusset bar
-        drawTube(RIG.ST.x + 4, RIG.ST.y + 14, RIG.HTT.x + 3, RIG.HTT.y + 16, 5.5, 18, -142);
-        drawTube(RIG.ST.x, RIG.ST.y, RIG.HTT.x + 1, RIG.HTT.y + 6, 7.8, 16, -173);
-
-        // Front Fork with graceful forward rake near axle
-        drawTube(RIG.HTB.x, RIG.HTB.y, RIG.HF.x, RIG.HF.y, 7.0, 96, -98);
-
-        // Head tube with cream vintage headbadge
-        drawTube(RIG.HTB.x, RIG.HTB.y, RIG.HTT.x, RIG.HTT.y, 10.2);
-
-        // Vintage brass dynamo headlamp on fork crown
-        ctx.save();
-        ctx.translate(RIG.HTB.x + 8, RIG.HTB.y - 8);
-        ctx.fillStyle = '#d97706';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 9, 7, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = state.theme === 'night' ? '#fef08a' : '#e0f2fe';
-        ctx.beginPath();
-        ctx.ellipse(6, 1, 3.5, 6, 0.15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Rear axle brass nut
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(RIG.HR.x, RIG.HR.y, 4.5, 0, Math.PI * 2);
-        ctx.arc(RIG.HF.x, RIG.HF.y, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      function drawDrivetrain() {
-        ctx.save();
-        const R1 = 19; // Front chainring radius
-        const R2 = 9;  // Rear cog radius
-
-        // Rear sprocket
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath();
-        ctx.arc(RIG.HR.x, RIG.HR.y, R2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Upper and lower taut chain runs with synchronized marching links!
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([4.5, 3.5]);
-        ctx.lineDashOffset = -(state.crankAngle * R1);
-        ctx.beginPath();
-        ctx.moveTo(RIG.HR.x, RIG.HR.y - R2);
-        ctx.lineTo(RIG.BB.x, RIG.BB.y - R1);
-        ctx.moveTo(RIG.BB.x, RIG.BB.y + R1);
-        ctx.lineTo(RIG.HR.x, RIG.HR.y + R2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Machined alloy front chainring rotating with cranks
-        ctx.save();
-        ctx.translate(RIG.BB.x, RIG.BB.y);
-        ctx.rotate(state.crankAngle);
-
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 4.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, R1 - 1.5, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 5-star chainring spokes
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 3.2;
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(a) * (R1 - 2), Math.sin(a) * (R1 - 2));
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawCrankAndPedal(pedalPos, isFar) {
-        ctx.save();
-        ctx.lineCap = 'round';
-        // Chrome crank arm
-        ctx.strokeStyle = isFar ? '#64748b' : '#e2e8f0';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(RIG.BB.x, RIG.BB.y);
-        ctx.lineTo(pedalPos.x, pedalPos.y);
-        ctx.stroke();
-
-        // Horizontal rubber/metal vintage platform pedal
-        ctx.fillStyle = isFar ? '#1e293b' : '#334155';
-        ctx.strokeStyle = isFar ? '#475569' : '#94a3b8';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.roundRect(pedalPos.x - 13, pedalPos.y - 4.5, 26, 9, 3);
-        ctx.fill();
-        ctx.stroke();
-
-        // Amber pedal reflector!
-        ctx.fillStyle = '#f59e0b';
-        ctx.fillRect(pedalPos.x - 5, pedalPos.y - 1.5, 10, 3);
-        ctx.restore();
-      }
-
-      function drawLeatherSaddle() {
-        ctx.save();
-        const sx = RIG.saddle.x;
-        const sy = RIG.saddle.y;
-
-        // Chrome saddle coil springs
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(sx - 13, sy + 5, 4.5, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Honey-brown stitched leather saddle
-        const grad = ctx.createLinearGradient(sx - 24, sy - 8, sx + 22, sy + 6);
-        grad.addColorStop(0, '#b45309');
-        grad.addColorStop(0.5, '#92400e');
-        grad.addColorStop(1, '#78350f');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(sx - 23, sy - 4);
-        ctx.quadraticCurveTo(sx - 8, sy - 10, sx + 22, sy - 3);
-        ctx.quadraticCurveTo(sx + 26, sy + 2, sx + 16, sy + 3);
-        ctx.quadraticCurveTo(sx - 6, sy + 2, sx - 20, sy + 5);
-        ctx.quadraticCurveTo(sx - 26, sy + 2, sx - 23, sy - 4);
-        ctx.closePath();
-        ctx.fill();
-
-        // Brass rivets
-        ctx.fillStyle = '#fcd34d';
-        ctx.beginPath();
-        ctx.arc(sx - 18, sy, 1.5, 0, Math.PI * 2);
-        ctx.arc(sx - 14, sy + 1, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawFarHandlebar() {
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 5.2;
-        ctx.beginPath();
-        ctx.moveTo(74, -199);
-        ctx.quadraticCurveTo(64, -208, RIG.gripFar.x, RIG.gripFar.y);
-        ctx.stroke();
-
-        // Cork grip
-        ctx.strokeStyle = '#92400e';
-        ctx.lineWidth = 8.5;
-        ctx.beginPath();
-        ctx.moveTo(RIG.gripFar.x + 10, RIG.gripFar.y - 1);
-        ctx.lineTo(RIG.gripFar.x - 5, RIG.gripFar.y + 1);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawNearHandlebarAndBell() {
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 5.8;
-        ctx.beginPath();
-        ctx.moveTo(75, -199);
-        ctx.quadraticCurveTo(58, -197, RIG.gripNear.x, RIG.gripNear.y);
-        ctx.stroke();
-
-        // Stitched honey-cork grip
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 9.5;
-        ctx.beginPath();
-        ctx.moveTo(RIG.gripNear.x + 11, RIG.gripNear.y - 1);
-        ctx.lineTo(RIG.gripNear.x - 6, RIG.gripNear.y + 1);
-        ctx.stroke();
-
-        // Shiny brass bicycle bell (vibrates when rung!)
-        const shake = state.bellRingTimer > 0 ? Math.sin(state.time * 90) * 2.2 : 0;
-        ctx.save();
-        ctx.translate(RIG.bellPos.x + shake, RIG.bellPos.y);
-        const bellGrad = ctx.createRadialGradient(-2, -4, 1, 0, -2, 9);
-        bellGrad.addColorStop(0, '#fef08a');
-        bellGrad.addColorStop(0.55, '#f59e0b');
-        bellGrad.addColorStop(1, '#b45309');
-        ctx.fillStyle = bellGrad;
-        ctx.beginPath();
-        ctx.arc(0, -3, 7.5, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#78350f';
-        ctx.fillRect(-7.5, -3, 15, 2.5);
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      function drawWickerBasketWithFish() {
-        ctx.save();
-        const bx = 81;
-        const by = -194;
-        const bw = 38;
-        const bh = 36;
-
-        // Leather straps tying basket to head tube
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(74, -184);
-        ctx.lineTo(bx + 3, -184);
-        ctx.moveTo(78, -165);
-        ctx.lineTo(bx + 3, -165);
-        ctx.stroke();
-
-        // Two shiny silver-blue fish peeking cheerfully out of the wicker basket!
-        const bounce = Math.sin(2 * state.crankAngle) * 1.8;
-        const drawBasketFish = (fx, fy, rot, tint) => {
-          ctx.save();
-          ctx.translate(fx, fy + bounce);
-          ctx.rotate(rot);
-          // Tail fin sticking up or head sticking out
-          ctx.fillStyle = tint;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(-11, 0);
-          ctx.lineTo(-18, -5.5);
-          ctx.lineTo(-16, 0);
-          ctx.lineTo(-18, 5.5);
-          ctx.closePath();
-          ctx.fill();
-          // Fish eye
-          ctx.fillStyle = '#fff';
-          ctx.beginPath();
-          ctx.arc(6.5, -1.2, 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(7, -1.2, 1, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        };
-
-        drawBasketFish(bx + 15, by + 1, -1.05, '#38bdf8');
-        drawBasketFish(bx + 27, by + 3, -0.78, '#60a5fa');
-
-        // Woven rattan wicker basket trapezoid
-        const rattanGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-        rattanGrad.addColorStop(0, '#eab308');
-        rattanGrad.addColorStop(0.5, '#ca8a04');
-        rattanGrad.addColorStop(1, '#a16207');
-        ctx.fillStyle = rattanGrad;
-        ctx.strokeStyle = '#854d0e';
-        ctx.lineWidth = 2;
-
-        ctx.beginPath();
-        ctx.moveTo(bx, by + 4);
-        ctx.lineTo(bx + bw, by + 4);
-        ctx.lineTo(bx + bw - 6, by + bh);
-        ctx.lineTo(bx + 4, by + bh);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Woven wicker cross-hatch texture
-        ctx.strokeStyle = 'rgba(113, 63, 18, 0.42)';
-        ctx.lineWidth = 1.4;
-        for (let r = 1; r <= 3; r++) {
-          const y = by + 4 + r * 8;
-          ctx.beginPath();
-          ctx.moveTo(bx + r, y);
-          ctx.lineTo(bx + bw - r * 1.4, y);
-          ctx.stroke();
-        }
-        for (let c = 1; c <= 4; c++) {
-          const x = bx + c * 7.5;
-          ctx.beginPath();
-          ctx.moveTo(x, by + 4);
-          ctx.lineTo(x - 1, by + bh);
-          ctx.stroke();
-        }
-
-        // Top braided basket rim
-        ctx.fillStyle = '#d97706';
-        ctx.strokeStyle = '#78350f';
-        ctx.beginPath();
-        ctx.roundRect(bx - 2, by + 1, bw + 4, 6, 3);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 10. THE STAR: ANATOMICALLY & ARTISTICALLY SCULPTED PELICAN
-      // =========================================================================
-      function drawPelicanLeg(hip, ik, footCenter, footPitch, isFar) {
-        ctx.save();
-        const orangeMain = isFar ? '#d96b12' : '#f97316';
-        const orangeLight = isFar ? '#ea8c34' : '#fdba74';
-        const orangeDark = isFar ? '#9a3412' : '#c2410c';
-
-        // Lower scaly orange bird leg (Knee -> Ankle)
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = orangeDark;
-        ctx.lineWidth = 9.5;
-        ctx.beginPath();
-        ctx.moveTo(ik.jx, ik.jy);
-        ctx.lineTo(ik.tx, ik.ty);
-        ctx.stroke();
-
-        ctx.strokeStyle = orangeMain;
-        ctx.lineWidth = 7.0;
-        ctx.beginPath();
-        ctx.moveTo(ik.jx, ik.jy);
-        ctx.lineTo(ik.tx, ik.ty);
-        ctx.stroke();
-
-        // Upper thigh: orange shank lower third + fluffy white feathered drumstick upper two-thirds!
-        const cuffX = hip.x + (ik.jx - hip.x) * 0.68;
-        const cuffY = hip.y + (ik.jy - hip.y) * 0.68;
-
-        ctx.strokeStyle = orangeDark;
-        ctx.lineWidth = 10.2;
-        ctx.beginPath();
-        ctx.moveTo(cuffX, cuffY);
-        ctx.lineTo(ik.jx, ik.jy);
-        ctx.stroke();
-
-        ctx.strokeStyle = orangeMain;
-        ctx.lineWidth = 7.6;
-        ctx.beginPath();
-        ctx.moveTo(cuffX, cuffY);
-        ctx.lineTo(ik.jx, ik.jy);
-        ctx.stroke();
-
-        // Rounded scaly knee cap highlight
-        ctx.fillStyle = orangeLight;
-        ctx.beginPath();
-        ctx.arc(ik.jx, ik.jy, 3.3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Fluffy feathered drumstick cuff from Hip -> Cuff
-        const thighAngle = Math.atan2(cuffY - hip.y, cuffX - hip.x);
-        const thighLen = Math.hypot(cuffX - hip.x, cuffY - hip.y);
-        ctx.save();
-        ctx.translate(hip.x, hip.y);
-        ctx.rotate(thighAngle);
-        ctx.fillStyle = isFar ? '#cbd5e1' : '#f8fafc';
-        ctx.strokeStyle = isFar ? '#94a3b8' : '#cbd5e1';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.quadraticCurveTo(thighLen * 0.6, -15, thighLen + 3, -8);
-        // Ruffled feather notches at cuff!
-        ctx.lineTo(thighLen - 1, -3);
-        ctx.lineTo(thighLen + 4, 0);
-        ctx.lineTo(thighLen - 1, 4);
-        ctx.lineTo(thighLen + 2, 8);
-        ctx.quadraticCurveTo(thighLen * 0.55, 14, 0, 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        // Broad iconic orange WEBBED PELICAN FOOT resting squarely on top of pedal!
-        ctx.save();
-        ctx.translate(footCenter.x, footCenter.y - 4);
-        ctx.rotate(footPitch);
-
-        // Translucent webbed membrane fan between toes
-        ctx.fillStyle = isFar ? 'rgba(217, 107, 18, 0.88)' : 'rgba(251, 146, 60, 0.92)';
-        ctx.strokeStyle = orangeDark;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-10, -4); // Heel/ankle root
-        ctx.lineTo(18, -3);  // Outer long toe
-        ctx.quadraticCurveTo(15, 2, 20, 4); // Middle webbed toe curving slightly over front of pedal!
-        ctx.quadraticCurveTo(12, 5, 13, 7); // Inner webbed toe
-        ctx.lineTo(-10, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Distinct toe ridge lines & tiny hind hallux toe gripping rear of pedal
-        ctx.strokeStyle = orangeLight;
-        ctx.lineWidth = 2.1;
-        ctx.beginPath();
-        ctx.moveTo(-9, -3);
-        ctx.lineTo(17, -2);
-        ctx.moveTo(-9, -2);
-        ctx.lineTo(18, 3);
-        ctx.stroke();
-
-        // Hind grip toe
-        ctx.strokeStyle = orangeMain;
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(-9, -2);
-        ctx.lineTo(-15, 2);
-        ctx.stroke();
-
-        ctx.restore();
-        ctx.restore();
-      }
-
-      function drawPelicanTorsoAndTail(pelvisBob, sprint) {
-        ctx.save();
-        ctx.translate(-34 + sprint * 8, -210 + pelvisBob + sprint * 8);
-        // Lean forward aerodynamically during sprint!
-        ctx.rotate(0.14 + sprint * 0.16);
-
-        // Tail feathers (layered ivory + charcoal-slate tips fluttering in breeze!)
-        const tailFlutter = Math.sin(state.time * 12) * (1.5 + state.effectiveSpeed * 1.5);
-        for (let i = 0; i < 3; i++) {
-          ctx.save();
-          ctx.translate(-46, 2 + i * 4);
-          ctx.rotate((-0.18 + i * 0.14) + tailFlutter * 0.015);
-          // Charcoal-slate tip
-          ctx.fillStyle = '#334155';
-          ctx.beginPath();
-          ctx.ellipse(-18, 0, 18, 5.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // White upper tail covert
-          ctx.fillStyle = '#f1f5f9';
-          ctx.beginPath();
-          ctx.ellipse(-8, 0, 14, 5, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Plump sculpted teardrop body plumage
-        const bodyGrad = ctx.createLinearGradient(0, -34, -8, 36);
-        bodyGrad.addColorStop(0, '#ffffff');
-        bodyGrad.addColorStop(0.62, '#f8fafc');
-        bodyGrad.addColorStop(1, '#cbd5e1');
-
-        ctx.fillStyle = bodyGrad;
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.8;
-
-        ctx.beginPath();
-        ctx.moveTo(48, -14); // Proud chest front
-        ctx.bezierCurveTo(56, 16, 22, 36, -16, 33); // Soft rounded belly resting over saddle
-        ctx.bezierCurveTo(-46, 30, -58, 12, -54, -6); // Rump
-        ctx.bezierCurveTo(-46, -28, 6, -38, 36, -26); // Smooth upper back arch
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Warm sunset/sunlight rim highlight along back
-        if (state.theme === 'sunset') {
-          ctx.strokeStyle = 'rgba(253, 186, 116, 0.75)';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(-48, -9);
-          ctx.quadraticCurveTo(-8, -34, 34, -24);
-          ctx.stroke();
-        }
-
-        // Subtle fluffy belly feather scallop accents
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(-6, 14, 14, 0.25, 1.35);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(14, 8, 12, 0.3, 1.4);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawWing(shoulder, ik, isFar) {
-        ctx.save();
-        const elbow = { x: ik.jx, y: ik.jy };
-        const hand = { x: ik.tx, y: ik.ty };
-
-        // Upper wing & layered covert plumage (Shoulder -> Elbow -> Hand)
-        const wingGrad = ctx.createLinearGradient(shoulder.x, shoulder.y, elbow.x, hand.y + 16);
-        if (isFar) {
-          wingGrad.addColorStop(0, '#e2e8f0');
-          wingGrad.addColorStop(1, '#94a3b8');
-        } else {
-          wingGrad.addColorStop(0, '#ffffff');
-          wingGrad.addColorStop(0.7, '#f1f5f9');
-          wingGrad.addColorStop(1, '#cbd5e1');
-        }
-
-        // Dark charcoal primary flight feathers extending from forearm and curling around handlebar grip!
-        const foreAngle = Math.atan2(hand.y - elbow.y, hand.x - elbow.x);
-        ctx.save();
-        ctx.translate(hand.x, hand.y);
-        ctx.rotate(foreAngle);
-        for (let f = 0; f < 4; f++) {
-          ctx.fillStyle = isFar ? '#1e293b' : (f % 2 === 0 ? '#334155' : '#1e293b');
-          ctx.beginPath();
-          ctx.ellipse(-5 + f * 2.2, 2 + f * 3.1, 13 - f * 1.1, 3.6, 0.24 + f * 0.14, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Main white feathered wing blade
-        ctx.fillStyle = wingGrad;
-        ctx.strokeStyle = isFar ? '#94a3b8' : '#cbd5e1';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(shoulder.x - 10, shoulder.y - 6);
-        // Smooth dorsal leading edge from shoulder to wrist/grip
-        ctx.quadraticCurveTo(
-          (shoulder.x + hand.x) * 0.5 + 8,
-          (shoulder.y + hand.y) * 0.5 - 10,
-          hand.x + 5,
-          hand.y - 4
-        );
-        // Curving around wrist back through layered secondary feathers to elbow
-        ctx.quadraticCurveTo(hand.x - 2, hand.y + 8, elbow.x + 12, elbow.y + 10);
-        ctx.quadraticCurveTo(elbow.x - 10, elbow.y + 10, elbow.x - 12, elbow.y - 3);
-        ctx.quadraticCurveTo(shoulder.x - 18, (shoulder.y + elbow.y) * 0.5, shoulder.x - 10, shoulder.y - 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Crisp secondary covert feather scalloping lines
-        if (!isFar) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-          ctx.lineWidth = 1.5;
-          for (let k = 0; k < 3; k++) {
-            const t = 0.28 + k * 0.22;
-            const fx = elbow.x + (hand.x - elbow.x) * t;
-            const fy = elbow.y + (hand.y - elbow.y) * t;
-            ctx.beginPath();
-            ctx.moveTo(fx - 10, fy - 5);
-            ctx.quadraticCurveTo(fx - 2, fy + 3, fx + 4, fy + 6);
-            ctx.stroke();
-          }
-        }
-
-        // Cute white wing-thumb (alula) resting on top of cork handlebar grip!
-        ctx.fillStyle = isFar ? '#cbd5e1' : '#ffffff';
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.ellipse(hand.x + 3, hand.y - 4, 8, 4, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawPelicanNeckHeadAndPouch(pelvisBob, sprint) {
-        ctx.save();
-        // Overlapping action: head bob lags pelvisBob slightly in phase!
-        const headBob = Math.sin(2 * state.crankAngle - 0.85) * 3.2 * (1 - state.coastBlend * 0.7);
-        const hx = 14 + sprint * 22;
-        const hy = -293 + headBob + sprint * 20;
-
-        const chestX = 0 + sprint * 9;
-        const chestY = -230 + pelvisBob + sprint * 10;
-
-        // S-Neck control points
-        const ctrlBackX = -22 + sprint * 8;
-        const ctrlBackY = -258 + pelvisBob * 0.8 + sprint * 12;
-
-        // Sculpted variable-width S-curved neck (filled contour!)
-        const neckGrad = ctx.createLinearGradient(ctrlBackX - 14, hy, chestX + 20, chestY);
-        neckGrad.addColorStop(0, '#ffffff');
-        neckGrad.addColorStop(0.65, '#f8fafc');
-        neckGrad.addColorStop(1, '#dbe4ee');
-
-        ctx.fillStyle = neckGrad;
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        // Back (dorsal) contour of S-neck
-        ctx.moveTo(chestX - 15, chestY - 2);
-        ctx.bezierCurveTo(ctrlBackX - 16, ctrlBackY + 4, hx - 22, hy + 24, hx - 13, hy + 6);
-        // Across head base
-        ctx.lineTo(hx + 8, hy + 10);
-        // Front (ventral) contour of S-neck
-        ctx.bezierCurveTo(hx + 1, hy + 28, ctrlBackX + 10, ctrlBackY + 4, chestX + 16, chestY + 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Traveling swallow lump sliding down S-neck after eating a fish!
-        if (state.swallowProgress >= 0) {
-          const u = state.swallowProgress;
-          const lx = (1 - u) * (1 - u) * (hx - 2) + 2 * (1 - u) * u * (ctrlBackX - 2) + u * u * chestX;
-          const ly = (1 - u) * (1 - u) * (hy + 14) + 2 * (1 - u) * u * (ctrlBackY + 4) + u * u * chestY;
-          ctx.fillStyle = '#f1f5f9';
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.beginPath();
-          ctx.arc(lx, ly, 11 * Math.sin(u * Math.PI) + 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        // ---------------- HEAD, CREST, MASSIVE BILL & ELASTIC POUCH ----------------
-        ctx.save();
-        ctx.translate(hx, hy);
-        const headPitch = -0.04 + sprint * 0.14 - state.jawOpen * 0.22;
-        ctx.rotate(headPitch);
-
-        // 3 Wispy backward-swept occipital crest feathers fluttering in the wind!
-        const crestWave = Math.sin(state.time * 14) * (2.2 + state.effectiveSpeed * 2);
-        ctx.fillStyle = '#fef3c7';
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.2;
-        [
-          { dx: -25, dy: -12 + crestWave * 0.5, cy: -16 },
-          { dx: -29, dy: -4 + crestWave * 0.7, cy: -9 },
-          { dx: -23, dy: 3 + crestWave * 0.6, cy: -2 }
-        ].forEach((c) => {
-          ctx.beginPath();
-          ctx.moveTo(-10, -8);
-          ctx.quadraticCurveTo(-18, c.cy, c.dx, c.dy);
-          ctx.quadraticCurveTo(-16, c.cy + 6, -8, -1);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-
-        // Lower mandible + ICONIC DEEP ELASTIC GULAR THROAT POUCH!
-        const jawLowerRot = state.jawOpen * 0.55;
-        ctx.save();
-        ctx.translate(8, 7);
-        ctx.rotate(jawLowerRot);
-
-        const pouchDepth = 31 + state.pouchY + state.pouchBulge * 23;
-        const billLen = 84;
-
-        const pouchGrad = ctx.createLinearGradient(12, -4, 36, pouchDepth + 6);
-        pouchGrad.addColorStop(0, '#fdba74');
-        pouchGrad.addColorStop(0.45, '#fb923c');
-        pouchGrad.addColorStop(0.85, '#f97316');
-        pouchGrad.addColorStop(1, '#ea580c');
-
-        ctx.fillStyle = pouchGrad;
-        ctx.strokeStyle = '#c2410c';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(-8, 5); // Smoothly rooted into upper throat!
-        // Deep elastic belly curve of the pelican throat pouch
-        ctx.bezierCurveTo(
-          8, pouchDepth + 8,
-          56, pouchDepth + 6,
-          billLen - 3, 2
-        );
-        // Rim of lower mandible back to gape hinge
-        ctx.lineTo(0, -1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Translucent fish silhouette bulging inside pouch right after catching a fish!
-        if (state.pouchBulge > 0.18) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(0.48, state.pouchBulge * 0.55);
-          ctx.fillStyle = '#7c2d12';
-          ctx.translate(34, pouchDepth * 0.52);
-          ctx.rotate(0.12 + Math.sin(state.time * 28) * 0.14);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(-13, 0);
-          ctx.lineTo(-20, -5);
-          ctx.lineTo(-20, 5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // Delicate anatomical elastic pouch pleat highlights
-        ctx.strokeStyle = 'rgba(255, 237, 213, 0.45)';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(4, 7);
-        ctx.quadraticCurveTo(32, pouchDepth * 0.72, billLen - 16, 3);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(10, 4);
-        ctx.quadraticCurveTo(36, pouchDepth * 0.42, billLen - 24, 2);
-        ctx.stroke();
-
-        // Inside mouth tongue/gape shadow when mouth opens wide to catch fish!
-        if (state.jawOpen > 0.08) {
-          ctx.fillStyle = '#be123c';
-          ctx.beginPath();
-          ctx.moveTo(0, -1);
-          ctx.quadraticCurveTo(36, 7, billLen - 4, 2);
-          ctx.lineTo(0, -2);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Rounded feathered Pelican Head Cranium (ivory white with warm golden crown wash)
-        const headGrad = ctx.createRadialGradient(2, -8, 3, 0, 0, 22);
-        headGrad.addColorStop(0, '#fef9c3');
-        headGrad.addColorStop(0.55, '#ffffff');
-        headGrad.addColorStop(1, '#e2e8f0');
-        ctx.fillStyle = headGrad;
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 19.5, 17, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Upper Mandible (rotates upward when opening wide for flying fish!)
-        ctx.save();
-        ctx.translate(10, -5);
-        ctx.rotate(-state.jawOpen * 0.65);
-
-        const billGrad = ctx.createLinearGradient(0, -8, 82, 8);
-        billGrad.addColorStop(0, '#fde047');
-        billGrad.addColorStop(0.55, '#fb923c');
-        billGrad.addColorStop(1, '#f97316');
-
-        ctx.fillStyle = billGrad;
-        ctx.strokeStyle = '#c2410c';
-        ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        ctx.moveTo(-2, -6); // Forehead culmen bridge
-        ctx.quadraticCurveTo(42, -5, 80, 3);
-        // Signature pelican hooked coral-red nail at the tip of the upper bill!
-        ctx.quadraticCurveTo(85, 5, 83, 12);
-        ctx.quadraticCurveTo(79, 13, 77, 9);
-        // Tomium (cutting edge of upper mandible)
-        ctx.lineTo(-2, 11);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Red-coral tip nail accent & nostril slit
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.arc(80.5, 8.5, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#9a3412';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(14, -1);
-        ctx.lineTo(22, 0);
-        ctx.stroke();
-
-        // Sleek ridge highlight along upper bill
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(4, -3.5);
-        ctx.quadraticCurveTo(42, -2.5, 76, 4);
-        ctx.stroke();
-        ctx.restore();
-
-        // Bare golden-peach pelican facial lore ring around the eye
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath();
-        ctx.ellipse(7, -3, 7.2, 6.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Expressive Eye (Happy curved crescent when catching fish/ringing bell/wheelie, or lively glossy eye!)
-        if (state.happyTimer > 0) {
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 2.6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(7, -1.5, 4.4, Math.PI * 1.12, Math.PI * 1.88);
-          ctx.stroke();
-          // Rosy happy cheek blush
-          ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
-          ctx.beginPath();
-          ctx.ellipse(3, 4, 4.5, 2.6, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(7, -3, 4.3, 0, Math.PI * 2);
-          ctx.fill();
-          // Crisp white catchlights
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(8.4, -4.4, 1.6, 0, Math.PI * 2);
-          ctx.arc(5.5, -1.8, 0.8, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Determined aero eyebrow in Sprint mode!
-          if (sprint > 0.25) {
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(2, -9);
-            ctx.lineTo(13, -6);
-            ctx.stroke();
-          }
-        }
-
-        // Optional Accessory: Dashing Seaside Sailor Captain Cap!
-        if (state.wearHat) {
-          ctx.save();
-          ctx.translate(-1, -15);
-          ctx.rotate(-0.14);
-          // Navy band
-          ctx.fillStyle = '#1e3a8a';
-          ctx.fillRect(-13, -4, 26, 6);
-          // Crisp white sailor crown
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(-13, -4);
-          ctx.lineTo(-17, -15);
-          ctx.quadraticCurveTo(0, -20, 18, -13);
-          ctx.lineTo(13, -4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // Glossy dark visor bill
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.moveTo(6, -1);
-          ctx.quadraticCurveTo(22, -1, 23, 4);
-          ctx.quadraticCurveTo(13, 4, 4, 1);
-          ctx.closePath();
-          ctx.fill();
-          // Tiny gold anchor emblem
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath();
-          ctx.arc(2, -10, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 11. VERLET CLOTH SCARF, FLYING FISH & PARTICLE EFFECTS
-      // =========================================================================
-      function drawVerletScarf() {
-        const nodes = state.scarfNodes;
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        // Snug scarf collar loop around neck anchor
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 11;
-        ctx.beginPath();
-        ctx.moveTo(nodes[0].x - 7, nodes[0].y - 3);
-        ctx.lineTo(nodes[0].x + 11, nodes[0].y + 4);
-        ctx.stroke();
-
-        // Flowing trailing ribbon shadow & main crimson silk body
-        ctx.strokeStyle = '#991b1b';
-        ctx.lineWidth = 10.5;
-        ctx.beginPath();
-        ctx.moveTo(nodes[0].x, nodes[0].y);
-        for (let i = 1; i < nodes.length - 1; i++) {
-          const xc = (nodes[i].x + nodes[i + 1].x) * 0.5;
-          const yc = (nodes[i].y + nodes[i + 1].y) * 0.5;
-          ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, xc, yc);
-        }
-        ctx.stroke();
-
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 7.5;
-        ctx.stroke();
-
-        // Gold stripe accent near scarf tail
-        const last = nodes[nodes.length - 1];
-        const prev = nodes[nodes.length - 2];
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(last.x, last.y);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      function drawFlyingFish(bikeX) {
-        const tx = bikeX + 74 + state.sprintBlend * 14 + state.wheelieAngle * 42;
-        const ty = GROUND_Y - 287 + state.sprintBlend * 18 + state.wheelieAngle * 140;
-
-        for (const f of state.flyingFish) {
-          const u = Math.min(1, f.t / f.dur);
-          // Smooth parabolic arc from basket/click to pelican's gaping beak!
-          const x = f.sx + (tx - f.sx) * u;
-          const arcLift = Math.sin(u * Math.PI) * 135;
-          const y = f.sy + (ty - f.sy) * u - arcLift;
-
-          // Tangent angle along arc
-          const du = 0.02;
-          const nx = f.sx + (tx - f.sx) * (u + du);
-          const ny = f.sy + (ty - f.sy) * (u + du) - Math.sin((u + du) * Math.PI) * 135;
-          const ang = Math.atan2(ny - y, nx - x);
-
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(ang);
-
-          // Shiny mackerel body
-          ctx.fillStyle = f.hue;
-          ctx.strokeStyle = '#0369a1';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 15, 6.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Silver belly highlight
-          ctx.fillStyle = '#e0f2fe';
-          ctx.beginPath();
-          ctx.ellipse(1, 2, 11, 3, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Forked tail fin
-          ctx.fillStyle = f.hue;
-          ctx.beginPath();
-          ctx.moveTo(-14, 0);
-          ctx.lineTo(-22, -6.5);
-          ctx.lineTo(-19, 0);
-          ctx.lineTo(-22, 6.5);
-          ctx.closePath();
-          ctx.fill();
-
-          // Eye
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(9, -1.5, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(9.6, -1.5, 1.1, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.restore();
-        }
-      }
-
-      function drawEffectsAndParticles() {
-        // Golden concentric sound arcs from bicycle bell
-        for (const w of state.bellWaves) {
-          if (w.r <= 0) continue;
-          ctx.save();
-          ctx.strokeStyle = `rgba(251, 191, 36, ${Math.max(0, w.alpha).toFixed(2)})`;
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(w.x, w.y, w.r, -Math.PI * 0.85, -Math.PI * 0.15);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        for (const p of state.particles) {
-          const a = Math.max(0, Math.min(1, p.life));
-          ctx.save();
-          ctx.globalAlpha = a;
-          if (p.kind === 'dust') {
-            ctx.fillStyle = state.theme === 'night' ? 'rgba(148, 163, 184, 0.35)' : 'rgba(255, 248, 235, 0.55)';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * (1.5 - a * 0.5), 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.kind === 'drop') {
-            ctx.fillStyle = '#7dd3fc';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.kind === 'note') {
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 18px sans-serif';
-            ctx.fillText(p.text, p.x, p.y);
-          } else if (p.kind === 'heart') {
-            ctx.fillStyle = '#fb7185';
-            ctx.font = 'bold 18px sans-serif';
-            ctx.fillText('♥', p.x, p.y);
-          }
-          ctx.restore();
-        }
-      }
-
-      function drawSprintSpeedLines(alpha) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.38).toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 9; i++) {
-          const y = 140 + i * 38;
-          const x = ((W - ((state.time * 950 + i * 210) % (W + 240))));
-          const len = 55 + (i % 3) * 35;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + len, y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawIKDebugOverlay(hipNear, ikNear, hipFar, ikFar, shNear, ikWing, nearPedal) {
-        ctx.save();
-        // Crank orbit circle
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.arc(RIG.BB.x, RIG.BB.y, RIG.crankR, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const drawChain = (p0, ik, color) => {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(ik.jx, ik.jy);
-          ctx.lineTo(ik.tx, ik.ty);
-          ctx.stroke();
-
-          [p0, { x: ik.jx, y: ik.jy }, { x: ik.tx, y: ik.ty }].forEach((pt) => {
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = color;
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          });
-        };
-
-        drawChain(hipFar, ikFar, '#a78bfa');
-        drawChain(hipNear, ikNear, '#22d3ee');
-        drawChain(shNear, ikWing, '#4ade80');
-
-        // Pedal vector
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(nearPedal.x, nearPedal.y, 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      // =========================================================================
-      // 12. UI BINDINGS, KEYBOARD SHORTCUTS & VIDEO/PNG EXPORTERS
-      // =========================================================================
-      const btnPlayPause = document.getElementById('btnPlayPause');
-      const speedSlider = document.getElementById('speedSlider');
-      const speedVal = document.getElementById('speedVal');
-      const modeLabel = document.getElementById('modeLabel');
-
-      function setCruiseMode(mode) {
-        state.cruiseMode = mode;
-        document.querySelectorAll('[data-cruise]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.cruise === mode);
-        });
-        const names = { normal: '悠闲巡航', sprint: '⚡ 破风冲刺', coast: '🌬️ 抬脚滑行' };
-        modeLabel.textContent = names[mode];
-      }
-
-      function setTheme(theme) {
-        state.theme = theme;
-        document.querySelectorAll('[data-theme]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.theme === theme);
-        });
-        const labels = { day: '晴朗海滨', sunset: '橘子海落日', night: '星夜灯塔' };
-        document.getElementById('timeLabel').textContent = labels[theme];
-      }
-
-      btnPlayPause.addEventListener('click', () => {
-        state.playing = !state.playing;
-        btnPlayPause.textContent = state.playing ? '⏸️ 暂停' : '▶️ 播放';
-      });
-
-      speedSlider.addEventListener('input', () => {
-        state.speedMult = parseFloat(speedSlider.value);
-        speedVal.textContent = `${state.speedMult.toFixed(2)}x`;
-      });
-
-      document.querySelectorAll('[data-cruise]').forEach((btn) => {
-        btn.addEventListener('click', () => setCruiseMode(btn.dataset.cruise));
-      });
-
-      document.querySelectorAll('[data-theme]').forEach((btn) => {
-        btn.addEventListener('click', () => setTheme(btn.dataset.theme));
-      });
-
-      document.getElementById('btnFeed').addEventListener('click', () => triggerFeedFish());
-      document.getElementById('btnBell').addEventListener('click', () => triggerBell());
-      document.getElementById('btnWheelie').addEventListener('click', () => triggerWheelie());
-
-      const btnScarf = document.getElementById('btnScarf');
-      btnScarf.classList.toggle('active', state.wearScarf);
-      btnScarf.addEventListener('click', () => {
-        state.wearScarf = !state.wearScarf;
-        btnScarf.classList.toggle('active', state.wearScarf);
-      });
-
-      const btnHat = document.getElementById('btnHat');
-      btnHat.addEventListener('click', () => {
-        state.wearHat = !state.wearHat;
-        btnHat.classList.toggle('active', state.wearHat);
-        showToast(state.wearHat ? '⚓ 戴上海滨船长帽！' : '🪶 恢复自然羽冠');
-      });
-
-      const btnIK = document.getElementById('btnIK');
-      btnIK.addEventListener('click', () => {
-        state.showIK = !state.showIK;
-        btnIK.classList.toggle('active', state.showIK);
-        showToast(state.showIK ? '📐 已开启双骨骼逆运动学透视' : '🎨 已隐藏骨骼辅助线');
-      });
-
-      const btnAudio = document.getElementById('btnAudio');
-      btnAudio.addEventListener('click', () => {
-        const on = Sound.toggle();
-        btnAudio.classList.toggle('active', on);
-        btnAudio.textContent = on ? '🔊 海风音效已开' : '🔇 开启海风音效';
-        if (on) Sound.playBell();
-      });
-
-      // Click anywhere on canvas stage to toss a fish from that spot!
-      canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = ((e.clientX - rect.left) / rect.width) * W;
-        const cy = ((e.clientY - rect.top) / rect.height) * H;
-        triggerFeedFish(cx, cy);
-      });
-
-      // Mouse wheel adjusts speed smoothly
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const next = Math.max(0, Math.min(2.4, state.speedMult - Math.sign(e.deltaY) * 0.1));
-        state.speedMult = Math.round(next * 20) / 20;
-        speedSlider.value = state.speedMult;
-        speedVal.textContent = `${state.speedMult.toFixed(2)}x`;
-      }, { passive: false });
-
-      // PNG Snapshot export
-      document.getElementById('btnSnap').addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.download = `pelican-bicycle-${state.theme}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('📸 高清 PNG 海报已导出！');
-      });
-
-      // WebM Video Recorder (records 5 seconds seamlessly!)
-      const btnRecord = document.getElementById('btnRecord');
-      let activeRecorder = null;
-      btnRecord.addEventListener('click', () => {
-        if (activeRecorder) return;
-        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
-          showToast('当前浏览器不支持 MediaRecorder 视频录制');
-          return;
-        }
-        const stream = canvas.captureStream(60);
-        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm';
-        const chunks = [];
-        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
-        activeRecorder = rec;
-        btnRecord.classList.add('active');
-        btnRecord.textContent = '⏺️ 录制中 (5s)...';
-        showToast('🎬 正在录制 5 秒高清骑行动画...');
-
-        rec.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-        };
-        rec.onstop = () => {
-          const blob = new Blob(chunks, { type: mime });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `pelican-bicycle-${state.theme}.webm`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-          activeRecorder = null;
-          btnRecord.classList.remove('active');
-          btnRecord.textContent = '🎬 录制视频';
-          showToast('✅ WebM 视频已保存！');
-        };
-        rec.start();
-        setTimeout(() => {
-          if (rec.state === 'recording') rec.stop();
-        }, 5000);
-      });
-
-      // Keyboard Shortcuts
-      window.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT') return;
-        const k = e.key.toLowerCase();
-        if (e.code === 'Space') {
-          e.preventDefault();
-          btnPlayPause.click();
-        } else if (k === 'f') {
-          triggerFeedFish();
-        } else if (k === 'b') {
-          triggerBell();
-        } else if (k === 'w') {
-          triggerWheelie();
-        } else if (k === 'c') {
-          setCruiseMode(state.cruiseMode === 'coast' ? 'normal' : 'coast');
-        } else if (k === 's') {
-          setCruiseMode(state.cruiseMode === 'sprint' ? 'normal' : 'sprint');
-        } else if (k === 'k') {
-          btnIK.click();
-        } else if (k === '1') {
-          setTheme('day');
-        } else if (k === '2') {
-          setTheme('sunset');
-        } else if (k === '3') {
-          setTheme('night');
-        }
-      });
-
-      // Expose deterministic frame-capture API for automated GIF / poster export & visual verification
-      window.__pelicanStudio = {
-        state,
-        setTheme,
-        setCruiseMode,
-        triggerFeedFish,
-        triggerBell,
-        triggerWheelie,
-        stepFrame(dt) {
-          update(dt);
-          render();
-        }
-      };
-
-      // =========================================================================
-      // 13. MAIN 60/120FPS ANIMATION LOOP
-      // =========================================================================
-      let lastTs = performance.now();
-      function frame(ts) {
-        const rawDt = (ts - lastTs) / 1000;
-        lastTs = ts;
-        const dt = Math.min(rawDt, 0.05);
-        if (state.playing) {
-          update(dt);
-        }
-        render();
-        requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    })();
+      refreshAll();
+      showToast(`已将「${name}」贴到转盘上！`);
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      if (!historyList.length) return;
+      historyList = [];
+      saveState();
+      renderHistory();
+      showToast("已清空干饭记录");
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    // Initialize
+    refreshAll();
   </script>
 </body>
 </html>
