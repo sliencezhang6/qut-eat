@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鹈鹕骑车记 · Pelican Seaside Cruiser Animation Studio</title>
+  <style>
+    :root {
+      --bg-page: #0d1724;
+      --bg-panel: rgba(17, 29, 45, 0.84);
+      --bg-chip: rgba(255, 255, 255, 0.07);
+      --bg-chip-hover: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-warm: #fb923c;
+      --border: rgba(255, 255, 255, 0.12);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --shadow: 0 22px 55px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 15%, #19314d 0%, #0b1320 70%, #070c14 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .telemetry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1100 / 620;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #87ceeb;
+      cursor: pointer;
+    }
+
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-toast {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 500;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .stage-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(8px);
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 11px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .controls-dock {
+      display: grid;
+      grid-template-columns: 1.25fr 1.6fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .controls-dock {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    button.ctrl-btn:hover {
+      background: var(--bg-chip-hover);
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    button.ctrl-btn:active {
+      transform: translateY(0);
+    }
+
+    button.ctrl-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.18));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+
+    button.ctrl-btn.warm {
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.24), rgba(234, 88, 12, 0.16));
+      border-color: rgba(251, 146, 60, 0.45);
+    }
+
+    button.ctrl-btn.warm:hover {
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.36), rgba(234, 88, 12, 0.26));
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .speed-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      min-width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kbd-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin: 0 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="header-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🦩</div>
+        <div class="brand-text">
+          <h1>
+            鹈鹕海滨骑行记
+            <span class="brand-tag">2-Bone IK + 弹簧物理动画</span>
+          </h1>
+          <p>真实双骨骼逆运动学蹬踏 · 弹性喉囊流体抖动 · Verlet 迎风围巾 · 昼夜海滨视差剧场</p>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="stat-pill">踏频 <strong id="rpmReadout">72 RPM</strong></div>
+        <div class="stat-pill">里程 <strong id="distReadout">0.00 km</strong></div>
+        <div class="stat-pill">鲜鱼补给 <strong id="fishReadout">0 条</strong></div>
+      </div>
+    </header>
+
+    <div class="stage-frame" id="stageContainer" title="点击画面空白处也可抛鱼投喂！">
+      <canvas id="stage" width="1100" height="620"></canvas>
+      <div class="stage-toast" id="stageToast">🐟 鲜鱼入袋！</div>
+      <div class="stage-hint">💡 点击画面任意处抛鱼投喂 · 滚轮调节骑行速度</div>
+    </div>
+
+    <section class="controls-dock">
+      <!-- Speed & Mode Card -->
+      <div class="control-card">
+        <div class="card-title">
+          <span>骑行踏频与姿态</span>
+          <span id="modeLabel" style="color:#7dd3fc;">悠闲巡航</span>
+        </div>
+        <div class="slider-row">
+          <button class="ctrl-btn" id="btnPlayPause" title="空格键 暂停/播放">⏸️ 暂停</button>
+          <input type="range" id="speedSlider" min="0" max="2.4" step="0.05" value="1.0" />
+          <span class="speed-val" id="speedVal">1.00x</span>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn active" data-cruise="normal" id="btnNormal">🚲 巡航</button>
+          <button class="ctrl-btn" data-cruise="sprint" id="btnSprint">⚡ 破风冲刺</button>
+          <button class="ctrl-btn" data-cruise="coast" id="btnCoast">🌬️ 抬脚滑行</button>
+        </div>
+      </div>
+
+      <!-- Interactive Tricks & Accessories -->
+      <div class="control-card">
+        <div class="card-title">
+          <span>互动特技与装扮彩蛋</span>
+          <span>点击即时触发</span>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn warm" id="btnFeed">🐟 抛鱼投喂</button>
+          <button class="ctrl-btn warm" id="btnBell">🔔 按响铜铃</button>
+          <button class="ctrl-btn" id="btnWheelie">🎪 翘头特技</button>
+          <button class="ctrl-btn" id="btnScarf">🧣 红围巾</button>
+          <button class="ctrl-btn" id="btnHat">⚓ 船长帽</button>
+          <button class="ctrl-btn" id="btnIK">📐 骨骼透视</button>
+        </div>
+      </div>
+
+      <!-- Scene Atmosphere, Audio & Export -->
+      <div class="control-card">
+        <div class="card-title">
+          <span>海滨时段 · 音效 · 导出</span>
+          <span id="timeLabel">晴朗海滨</span>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn active" data-theme="day">☀️ 晴日</button>
+          <button class="ctrl-btn" data-theme="sunset">🌅 落日</button>
+          <button class="ctrl-btn" data-theme="night">🌙 星夜</button>
+        </div>
+        <div class="btn-row">
+          <button class="ctrl-btn" id="btnAudio">🔇 开启海风音效</button>
+          <button class="ctrl-btn" id="btnSnap">📸 截图 PNG</button>
+          <button class="ctrl-btn" id="btnRecord">🎬 录制视频</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="kbd-footer">
+      快捷键：<span class="kbd">Space</span> 暂停/继续 · <span class="kbd">F</span> 抛鱼投喂 · <span class="kbd">B</span> 按响车铃 · <span class="kbd">W</span> 翘头特技 · <span class="kbd">C</span> 抬脚滑行 · <span class="kbd">S</span> 冲刺 · <span class="kbd">K</span> IK骨骼 · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 切换昼夜
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. STAGE SETUP & HIDPI CANVAS SCALING
+      // =========================================================================
+      const W = 1100;
+      const H = 620;
+      const GROUND_Y = 504;
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const toastEl = document.getElementById('stageToast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1750);
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // =========================================================================
+      // 2. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External Assets!)
+      // =========================================================================
+      const Sound = {
+        ctx: null,
+        enabled: false,
+        oceanGain: null,
+        lastClickStep: -1,
+
+        init() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          // Gentle ocean surf pink-ish filtered noise
+          const bufSize = this.ctx.sampleRate * 3;
+          const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2) * 0.35;
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          noise.loop = true;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 380;
+
+          // Slow wave swell LFO
+          const lfo = this.ctx.createOscillator();
+          lfo.frequency.value = 0.16;
+          const lfoGain = this.ctx.createGain();
+          lfoGain.gain.value = 180;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+
+          this.oceanGain = this.ctx.createGain();
+          this.oceanGain.gain.value = 0.0;
+
+          noise.connect(filter);
+          filter.connect(this.oceanGain);
+          this.oceanGain.connect(this.ctx.destination);
+          noise.start();
+          lfo.start();
+        },
+
+        toggle() {
+          this.init();
+          if (!this.ctx) return false;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.enabled = !this.enabled;
+          if (this.oceanGain) {
+            this.oceanGain.gain.setTargetAtTime(this.enabled ? 0.14 : 0.0, this.ctx.currentTime, 0.2);
+          }
+          return this.enabled;
+        },
+
+        playBell() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Classic double-strike brass bicycle bell ("ding-ding!")
+          [0, 0.13].forEach((offset, idx) => {
+            [1568, 3136, 4698].forEach((freq, h) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq * (idx === 1 ? 1.015 : 1), now + offset);
+              const amp = (idx === 1 ? 0.15 : 0.11) / (h * 1.6 + 1);
+              gain.gain.setValueAtTime(0.0001, now + offset);
+              gain.gain.exponentialRampToValueAtTime(amp, now + offset + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + (0.75 / (h + 1)));
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.85);
+            });
+          });
+        },
+
+        playFishToss() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        },
+
+        playGulp() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        },
+
+        playFreewheelTick(wheelAngle) {
+          if (!this.enabled || !this.ctx) return;
+          const step = Math.floor(wheelAngle / (Math.PI / 7));
+          if (step !== this.lastClickStep) {
+            this.lastClickStep = step;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(state.cruiseMode === 'coast' ? 1900 : 1250, now);
+            gain.gain.setValueAtTime(state.cruiseMode === 'coast' ? 0.018 : 0.006, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.02);
+          }
+        }
+      };
+
+      // =========================================================================
+      // 3. WORLD, PHYSICS & RIG STATE
+      // =========================================================================
+      const state = {
+        playing: true,
+        time: 0,
+        speedMult: 1.0,
+        effectiveSpeed: 1.0,
+        cruiseMode: 'normal', // 'normal' | 'sprint' | 'coast'
+        theme: 'day',         // 'day' | 'sunset' | 'night'
+        showIK: false,
+        wearScarf: true,
+        wearHat: false,
+
+        // Kinematics accumulators
+        worldDist: 0,         // pixels scrolled
+        wheelAngle: 0,
+        crankAngle: 0.4,
+        coastBlend: 0,        // 0 = pedaling, 1 = feet lifted coasting
+        sprintBlend: 0,       // 0 = normal, 1 = aerodynamic sprint
+
+        // Wheelie physics
+        wheelieActive: false,
+        wheelieTimer: 0,
+        wheelieAngle: 0,
+        wheelieVel: 0,
+
+        // Bell animation
+        bellRingTimer: 0,
+        bellWaves: [],
+
+        // Throat pouch spring-damper physics
+        pouchY: 0,
+        pouchVy: 0,
+        pouchBulge: 0,        // Extra fullness when holding a fish
+        swallowProgress: -1,  // 0..1 lump traveling down S-neck
+        jawOpen: 0,
+        happyTimer: 0,
+        fishEaten: 0,
+
+        // Flying fish list
+        flyingFish: [],
+        // Dust / sea-breeze particles & musical notes
+        particles: [],
+
+        // Background ambient entities
+        clouds: [
+          { x: 140, y: 88, s: 1.05, spd: 12 },
+          { x: 470, y: 62, s: 0.82, spd: 9 },
+          { x: 830, y: 102, s: 1.18, spd: 14 },
+          { x: 1120, y: 74, s: 0.9, spd: 11 }
+        ],
+        seagulls: [
+          { x: 240, y: 128, phase: 0.3, s: 0.85, spd: 26 },
+          { x: 310, y: 152, phase: 2.1, s: 0.65, spd: 22 },
+          { x: 890, y: 115, phase: 4.0, s: 0.78, spd: 24 }
+        ],
+        stars: Array.from({ length: 68 }, (_, i) => ({
+          x: (i * 173.7) % W,
+          y: ((i * 97.3) % 275) + 12,
+          r: (i % 3) * 0.6 + 0.8,
+          twinkle: i * 0.9
+        })),
+
+        // 9-node Verlet cloth ribbon for the red coastal scarf
+        scarfNodes: Array.from({ length: 9 }, (_, i) => ({
+          x: 540 - i * 11,
+          y: 250,
+          ox: 540 - i * 11,
+          oy: 250
+        }))
+      };
+
+      // =========================================================================
+      // 4. EXACT 2-BONE ANALYTICAL INVERSE KINEMATICS
+      // =========================================================================
+      /**
+       * Solves 2-segment planar IK from (x0, y0) to (x1, y1) with segment lengths L1, L2.
+       * bendSign = +1 bends toward (+uy, -ux); bendSign = -1 bends toward (-uy, +ux).
+       */
+      function solveIK(x0, y0, x1, y1, L1, L2, bendSign = 1) {
+        let dx = x1 - x0;
+        let dy = y1 - y0;
+        let d = Math.hypot(dx, dy);
+        const minD = Math.abs(L1 - L2) + 0.01;
+        const maxD = L1 + L2 - 0.01;
+        if (d < minD) d = minD;
+        const clampedD = Math.min(d, maxD);
+
+        const ux = dx / (Math.hypot(dx, dy) || 1);
+        const uy = dy / (Math.hypot(dx, dy) || 1);
+
+        const a = (L1 * L1 - L2 * L2 + clampedD * clampedD) / (2 * clampedD);
+        const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+
+        const jx = x0 + a * ux + bendSign * h * uy;
+        const jy = y0 + a * uy - bendSign * h * ux;
+        return { jx, jy, tx: x0 + clampedD * ux, ty: y0 + clampedD * uy };
+      }
+
+      // =========================================================================
+      // 5. BICYCLE & PELICAN RIG CONSTANTS (Local to Ground Point Below Bike)
+      // =========================================================================
+      const RIG = {
+        wheelR: 68,
+        rimR: 59,
+        HR: { x: -112, y: -68 },   // Rear wheel hub
+        HF: { x: 118, y: -68 },    // Front wheel hub
+        BB: { x: -12, y: -56 },    // Bottom bracket (crank axle)
+        ST: { x: -46, y: -158 },   // Seat tube top cluster
+        HTB: { x: 82, y: -142 },   // Head tube bottom (fork crown)
+        HTT: { x: 71, y: -174 },   // Head tube top
+        saddle: { x: -52, y: -178 },
+        crankR: 28,
+        gripNear: { x: 38, y: -196 },
+        gripFar: { x: 47, y: -205 },
+        bellPos: { x: 63, y: -203 },
+        basketCenter: { x: 100, y: -173 }
+      };
+
+      // =========================================================================
+      // 6. INTERACTIVE ACTIONS (TOSS FISH, RING BELL, WHEELIE)
+      // =========================================================================
+      function triggerFeedFish(customStartX, customStartY) {
+        // Launch fish from front wicker basket (or clicked sky location) toward pelican beak!
+        const bikeX = getBikeStageX();
+        const sx = customStartX !== undefined ? customStartX : (bikeX + RIG.basketCenter.x + 4);
+        const sy = customStartY !== undefined ? customStartY : (GROUND_Y + RIG.basketCenter.y - 16);
+        state.flyingFish.push({
+          t: 0,
+          dur: 0.72,
+          sx,
+          sy,
+          hue: Math.random() > 0.4 ? '#38bdf8' : '#34d399'
+        });
+        Sound.playFishToss();
+        showToast('🐟 鲜鱼跃起！张嘴准备接鱼～');
+      }
+
+      function triggerBell() {
+        state.bellRingTimer = 0.55;
+        state.happyTimer = Math.max(state.happyTimer, 1.1);
+        const bikeX = getBikeStageX();
+        state.bellWaves.push(
+          { x: bikeX + RIG.bellPos.x, y: GROUND_Y + RIG.bellPos.y - 8, r: 6, alpha: 1.0 },
+          { x: bikeX + RIG.bellPos.x, y: GROUND_Y + RIG.bellPos.y - 8, r: -10, alpha: 1.0 }
+        );
+        for (let i = 0; i < 2; i++) {
+          state.particles.push({
+            kind: 'note',
+            x: bikeX + RIG.bellPos.x + (i * 14 - 5),
+            y: GROUND_Y + RIG.bellPos.y - 16,
+            vx: -35 + Math.random() * 25,
+            vy: -55 - Math.random() * 25,
+            life: 1.0,
+            text: i === 0 ? '♪' : '♫'
+          });
+        }
+        Sound.playBell();
+        showToast('🔔 叮铃铃～ 让一让，鹈鹕船长出巡啦！');
+      }
+
+      function triggerWheelie() {
+        state.wheelieActive = true;
+        state.wheelieTimer = 2.1;
+        state.happyTimer = Math.max(state.happyTimer, 2.1);
+        showToast('🎪 单轮翘头特技！平衡感满分！');
+      }
+
+      function getBikeStageX() {
+        return 528 + state.sprintBlend * 18 + Math.sin(state.time * 1.3) * 6;
+      }
+
+      // =========================================================================
+      // 7. PHYSICS & KINEMATICS UPDATE STEP
+      // =========================================================================
+      function update(dt) {
+        state.time += dt;
+
+        // Target speed blend based on cruise mode
+        const modeFactor = state.cruiseMode === 'sprint' ? 1.65 : (state.cruiseMode === 'coast' ? 1.12 : 1.0);
+        const targetEff = state.speedMult * modeFactor;
+        state.effectiveSpeed += (targetEff - state.effectiveSpeed) * Math.min(1, dt * 6);
+
+        const targetCoast = state.cruiseMode === 'coast' ? 1 : 0;
+        state.coastBlend += (targetCoast - state.coastBlend) * Math.min(1, dt * 6.5);
+
+        const targetSprint = state.cruiseMode === 'sprint' ? 1 : 0;
+        state.sprintBlend += (targetSprint - state.sprintBlend) * Math.min(1, dt * 6.0);
+
+        // Linear ground speed (px/s)
+        const groundLinearSpeed = 245 * state.effectiveSpeed;
+        const prevCrank = state.crankAngle;
+
+        state.worldDist += groundLinearSpeed * dt;
+        state.wheelAngle += (groundLinearSpeed / RIG.wheelR) * dt;
+
+        // Crank angular velocity: during coasting, cranks gently ease to horizontal rest!
+        if (state.cruiseMode === 'coast') {
+          // Ease crankAngle toward nearest horizontal (0 or PI)
+          const nearest = Math.round(state.crankAngle / Math.PI) * Math.PI;
+          state.crankAngle += (nearest - state.crankAngle) * Math.min(1, dt * 4.5);
+        } else {
+          // Gear ratio: 1 crank turn advances wheel by ~1.95 turns (realistic cruiser gear!)
+          const crankOmega = (groundLinearSpeed / RIG.wheelR) / 1.85;
+          state.crankAngle += crankOmega * dt;
+        }
+
+        if (state.effectiveSpeed > 0.08) {
+          Sound.playFreewheelTick(state.wheelAngle);
+        }
+
+        // Wheelie spring dynamics around rear axle
+        const targetWheelie = state.wheelieTimer > 0 ? -0.34 : 0;
+        if (state.wheelieTimer > 0) {
+          state.wheelieTimer = Math.max(0, state.wheelieTimer - dt);
+        }
+        const wForce = (targetWheelie - state.wheelieAngle) * 68 - state.wheelieVel * 10.5;
+        state.wheelieVel += wForce * dt;
+        state.wheelieAngle += state.wheelieVel * dt;
+
+        // Timers
+        if (state.bellRingTimer > 0) state.bellRingTimer = Math.max(0, state.bellRingTimer - dt);
+        if (state.happyTimer > 0) state.happyTimer = Math.max(0, state.happyTimer - dt);
+
+        // Swallow animation down S-neck
+        if (state.swallowProgress >= 0) {
+          state.swallowProgress += dt * 1.45;
+          if (state.swallowProgress >= 1) {
+            state.swallowProgress = -1;
+          }
+        }
+        state.pouchBulge = Math.max(0, state.pouchBulge - dt * 0.85);
+
+        // Throat pouch spring-damper physics (driven by pedaling cadence & fish catch impulse)
+        const cadenceDrive = (state.crankAngle - prevCrank) / Math.max(dt, 0.001);
+        const bobDrive = Math.cos(2 * state.crankAngle) * Math.min(cadenceDrive, 12) * 1.5;
+        const springK = 105;
+        const damping = 7.2;
+        const pouchAcc = -springK * state.pouchY - damping * state.pouchVy + bobDrive * 16;
+        state.pouchVy += pouchAcc * dt;
+        state.pouchY += state.pouchVy * dt;
+        state.pouchY = Math.max(-14, Math.min(22, state.pouchY));
+
+        // Update flying fish trajectories & mouth anticipation
+        let wantOpenJaw = 0;
+        const bikeX = getBikeStageX();
+        // Current world target for pelican's open mouth (accounting for wheelie & sprint posture)
+        const mouthTargetX = bikeX + 74 + state.sprintBlend * 14 + state.wheelieAngle * 42;
+        const mouthTargetY = GROUND_Y - 287 + state.sprintBlend * 18 + state.wheelieAngle * 140;
+
+        for (let i = state.flyingFish.length - 1; i >= 0; i--) {
+          const f = state.flyingFish[i];
+          f.t += dt;
+          const u = Math.min(1, f.t / f.dur);
+          if (u > 0.28) {
+            wantOpenJaw = Math.max(wantOpenJaw, Math.sin(((u - 0.28) / 0.72) * Math.PI) * 0.62 + 0.2);
+          }
+          if (u >= 1) {
+            state.flyingFish.splice(i, 1);
+            // Fish lands right inside the elastic throat pouch!
+            state.pouchVy += 230;
+            state.pouchBulge = 1.0;
+            state.swallowProgress = 0.0;
+            state.happyTimer = 1.6;
+            state.fishEaten += 1;
+            document.getElementById('fishReadout').textContent = `${state.fishEaten} 条`;
+            Sound.playGulp();
+            // Little splash & heart particles
+            for (let k = 0; k < 5; k++) {
+              state.particles.push({
+                kind: k === 0 ? 'heart' : 'drop',
+                x: mouthTargetX + (Math.random() * 20 - 10),
+                y: mouthTargetY - 6,
+                vx: (Math.random() - 0.5) * 90,
+                vy: -60 - Math.random() * 70,
+                life: 0.85
+              });
+            }
+          }
+        }
+        state.jawOpen += (wantOpenJaw - state.jawOpen) * Math.min(1, dt * 16);
+
+        // Bell sound rings
+        for (let i = state.bellWaves.length - 1; i >= 0; i--) {
+          const w = state.bellWaves[i];
+          w.r += dt * 95;
+          w.alpha -= dt * 1.45;
+          if (w.alpha <= 0) state.bellWaves.splice(i, 1);
+        }
+
+        // Spawn tire breeze / dust puffs when moving briskly
+        if (state.effectiveSpeed > 0.7 && Math.random() < dt * (8 * state.effectiveSpeed)) {
+          state.particles.push({
+            kind: 'dust',
+            x: bikeX + RIG.HR.x - 10 + Math.random() * 18,
+            y: GROUND_Y - 3 - Math.random() * 6,
+            vx: -groundLinearSpeed * (0.55 + Math.random() * 0.25),
+            vy: -14 - Math.random() * 24,
+            r: 3 + Math.random() * 5,
+            life: 0.7 + Math.random() * 0.35
+          });
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.kind === 'drop') p.vy += 240 * dt;
+          p.life -= dt * 1.25;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Update clouds & seagulls
+        for (const c of state.clouds) {
+          c.x -= (c.spd + groundLinearSpeed * 0.045) * dt;
+          if (c.x < -160) c.x = W + 150;
+        }
+        for (const g of state.seagulls) {
+          g.x -= (g.spd + groundLinearSpeed * 0.08) * dt;
+          g.phase += dt * 6.2;
+          if (g.x < -90) g.x = W + 90;
+        }
+
+        // Update Verlet cloth scarf pinned to pelican's mid-neck
+        updateScarfPhysics(dt, groundLinearSpeed);
+
+        // Update telemetry UI
+        const rpm = state.cruiseMode === 'coast' ? 0 : Math.round(68 * state.effectiveSpeed);
+        document.getElementById('rpmReadout').textContent = `${rpm} RPM`;
+        document.getElementById('distReadout').textContent = `${(state.worldDist / 18000).toFixed(2)} km`;
+      }
+
+      function updateScarfPhysics(dt, windSpeed) {
+        const bikeX = getBikeStageX();
+        const pelvisBob = getPelvisBob();
+        // Anchor point on pelican neck in stage space (accounting for wheelie pivot around HR)
+        const localAnchorX = -3 + state.sprintBlend * 14;
+        const localAnchorY = -255 + pelvisBob * 0.85 + state.sprintBlend * 14;
+        const pivX = RIG.HR.x;
+        const pivY = RIG.HR.y;
+        const cosW = Math.cos(state.wheelieAngle);
+        const sinW = Math.sin(state.wheelieAngle);
+        const rotX = pivX + (localAnchorX - pivX) * cosW - (localAnchorY - pivY) * sinW;
+        const rotY = pivY + (localAnchorX - pivX) * sinW + (localAnchorY - pivY) * cosW;
+
+        const anchorX = bikeX + rotX;
+        const anchorY = GROUND_Y + rotY;
+
+        const nodes = state.scarfNodes;
+        nodes[0].x = anchorX;
+        nodes[0].y = anchorY;
+
+        const wind = Math.max(45, windSpeed * 0.72);
+        for (let i = 1; i < nodes.length; i++) {
+          const n = nodes[i];
+          const vx = (n.x - n.ox) * 0.88;
+          const vy = (n.y - n.oy) * 0.88;
+          n.ox = n.x;
+          n.oy = n.y;
+          const flutter = Math.sin(state.time * 13 - i * 0.75) * (1.8 + wind * 0.014);
+          n.x += vx - wind * dt * 0.42;
+          n.y += vy + (24 * dt) + flutter * dt * 16;
+        }
+
+        const segLen = 10.5;
+        for (let iter = 0; iter < 5; iter++) {
+          nodes[0].x = anchorX;
+          nodes[0].y = anchorY;
+          for (let i = 0; i < nodes.length - 1; i++) {
+            const a = nodes[i];
+            const b = nodes[i + 1];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const d = Math.hypot(dx, dy) || 0.001;
+            const diff = (d - segLen) / d;
+            if (i === 0) {
+              b.x -= dx * diff;
+              b.y -= dy * diff;
+            } else {
+              a.x += dx * diff * 0.5;
+              a.y += dy * diff * 0.5;
+              b.x -= dx * diff * 0.5;
+              b.y -= dy * diff * 0.5;
+            }
+          }
+        }
+      }
+
+      function getPelvisBob() {
+        const pedalAmp = 1 - state.coastBlend * 0.75;
+        return Math.sin(2 * state.crankAngle - 0.35) * 3.6 * pedalAmp + Math.sin(state.time * 3.2) * 0.8;
+      }
+
+      // =========================================================================
+      // 8. PAINTERLY VECTOR RENDERING ENGINE (Environment -> Bike -> Pelican)
+      // =========================================================================
+      const PALETTES = {
+        day: {
+          skyTop: '#3898ec',
+          skyMid: '#7cc8f8',
+          skyHorizon: '#dff4ff',
+          seaFar: '#1678a8',
+          seaMid: '#2196c4',
+          seaNear: '#39b2d9',
+          foam: 'rgba(255,255,255,0.68)',
+          cape: '#5b8a72',
+          boardTop: '#d7a876',
+          boardSide: '#a77749',
+          plankLine: 'rgba(92, 56, 24, 0.28)',
+          rail: '#e6eef5',
+          railShadow: '#9db4c8',
+          sunColor: '#fff7cc'
+        },
+        sunset: {
+          skyTop: '#2c1e4a',
+          skyMid: '#b84b62',
+          skyHorizon: '#ffbe6b',
+          seaFar: '#4c2656',
+          seaMid: '#883c62',
+          seaNear: '#cc5e58',
+          foam: 'rgba(255, 224, 178, 0.55)',
+          cape: '#3b2442',
+          boardTop: '#b97a57',
+          boardSide: '#784733',
+          plankLine: 'rgba(55, 24, 15, 0.35)',
+          rail: '#d99b82',
+          railShadow: '#7f4d47',
+          sunColor: '#ff7b47'
+        },
+        night: {
+          skyTop: '#070d1c',
+          skyMid: '#10203d',
+          skyHorizon: '#1d3a5f',
+          seaFar: '#09192e',
+          seaMid: '#0e2744',
+          seaNear: '#153759',
+          foam: 'rgba(165, 218, 255, 0.26)',
+          cape: '#0b192c',
+          boardTop: '#4c5b6e',
+          boardSide: '#2c3645',
+          plankLine: 'rgba(10, 16, 26, 0.48)',
+          rail: '#6d8299',
+          railShadow: '#394859',
+          sunColor: '#fef9c3'
+        }
+      };
+
+      function render() {
+        const pal = PALETTES[state.theme];
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Sky & Celestial Bodies
+        drawSkyAndCelestial(pal);
+
+        // 2. Distant Headland, Lighthouse & Ocean Waves
+        drawCoastalHorizonAndSea(pal);
+
+        // 3. Coastal Promenade Railing, Palms & Signposts
+        drawBoardwalkEnvironment(pal);
+
+        // 4. Pelican + Cruiser Bicycle Assembly
+        const bikeX = getBikeStageX();
+        drawShadowOnBoardwalk(bikeX);
+
+        // Night headlamp beam under/ahead of front wheel
+        if (state.theme === 'night') {
+          drawHeadlampBeam(bikeX);
+        }
+
+        ctx.save();
+        ctx.translate(bikeX, GROUND_Y);
+        // Apply wheelie pivot around rear hub HR
+        ctx.translate(RIG.HR.x, RIG.HR.y);
+        ctx.rotate(state.wheelieAngle);
+        ctx.translate(-RIG.HR.x, -RIG.HR.y);
+
+        drawPelicanAndBicycleRig();
+        ctx.restore();
+
+        // 5. World-space Verlet Scarf (drawn crisp over neck/chest!)
+        if (state.wearScarf) {
+          drawVerletScarf();
+        }
+
+        // 6. Flying Fish, Bell Sound Rings & Breeze Particles
+        drawFlyingFish(bikeX);
+        drawEffectsAndParticles();
+
+        // 7. Speed lines during Sprint
+        if (state.sprintBlend > 0.12) {
+          drawSprintSpeedLines(state.sprintBlend);
+        }
+      }
+
+      function drawSkyAndCelestial(pal) {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 365);
+        skyGrad.addColorStop(0, pal.skyTop);
+        skyGrad.addColorStop(0.58, pal.skyMid);
+        skyGrad.addColorStop(1, pal.skyHorizon);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, 370);
+
+        if (state.theme === 'night') {
+          // Twinkling stars
+          for (const st of state.stars) {
+            const alpha = 0.35 + 0.65 * Math.abs(Math.sin(state.time * 1.8 + st.twinkle));
+            ctx.fillStyle = `rgba(255, 253, 240, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Glowing crescent moon
+          ctx.save();
+          ctx.translate(880, 92);
+          const moonGlow = ctx.createRadialGradient(0, 0, 14, 0, 0, 74);
+          moonGlow.addColorStop(0, 'rgba(254, 249, 195, 0.36)');
+          moonGlow.addColorStop(1, 'rgba(254, 249, 195, 0)');
+          ctx.fillStyle = moonGlow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 74, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(0, 0, 25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.skyTop;
+          ctx.beginPath();
+          ctx.arc(10, -6, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Sun (High warm sun in day, dramatic low glowing sun in sunset)
+          const sunX = state.theme === 'sunset' ? 830 : 895;
+          const sunY = state.theme === 'sunset' ? 286 : 92;
+          const sunR = state.theme === 'sunset' ? 54 : 36;
+
+          const glow = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3.2);
+          glow.addColorStop(0, state.theme === 'sunset' ? 'rgba(255, 170, 90, 0.65)' : 'rgba(255, 252, 210, 0.6)');
+          glow.addColorStop(1, 'rgba(255, 200, 120, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR * 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = pal.sunColor;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Fluffy parallax clouds
+        for (const c of state.clouds) {
+          drawCloud(c.x, c.y, c.s);
+        }
+
+        // Distant flapping seagulls
+        ctx.strokeStyle = state.theme === 'night' ? 'rgba(203, 213, 225, 0.55)' : (state.theme === 'sunset' ? '#4a1d35' : '#3b6990');
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        for (const g of state.seagulls) {
+          const flap = Math.sin(g.phase) * 7 * g.s;
+          ctx.beginPath();
+          ctx.moveTo(g.x - 13 * g.s, g.y + flap);
+          ctx.quadraticCurveTo(g.x - 6 * g.s, g.y - 6 * g.s + flap * 0.3, g.x, g.y);
+          ctx.quadraticCurveTo(g.x + 6 * g.s, g.y - 6 * g.s + flap * 0.3, g.x + 13 * g.s, g.y + flap);
+          ctx.stroke();
+        }
+      }
+
+      function drawCloud(x, y, s) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.fillStyle = state.theme === 'day'
+          ? 'rgba(255, 255, 255, 0.86)'
+          : (state.theme === 'sunset' ? 'rgba(255, 198, 165, 0.48)' : 'rgba(148, 163, 184, 0.14)');
+        ctx.beginPath();
+        ctx.moveTo(-48, 14);
+        ctx.arc(-28, 4, 20, Math.PI * 0.5, Math.PI * 1.55);
+        ctx.arc(-4, -8, 25, Math.PI * 0.95, Math.PI * 1.92);
+        ctx.arc(24, 0, 20, Math.PI * 1.15, Math.PI * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCoastalHorizonAndSea(pal) {
+        // Distant headland & lighthouse slowly parallaxing
+        const capeX = ((220 - state.worldDist * 0.03) % (W + 500) + (W + 500)) % (W + 500) - 220;
+        ctx.fillStyle = pal.cape;
+        ctx.beginPath();
+        ctx.moveTo(capeX - 180, 342);
+        ctx.quadraticCurveTo(capeX - 40, 292, capeX + 95, 314);
+        ctx.quadraticCurveTo(capeX + 165, 325, capeX + 205, 342);
+        ctx.closePath();
+        ctx.fill();
+
+        // Striped Red & White Lighthouse on headland
+        const lx = capeX + 92;
+        const ly = 316;
+        ctx.save();
+        // Tower
+        ctx.fillStyle = state.theme === 'night' ? '#cbd5e1' : '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(lx - 9, ly);
+        ctx.lineTo(lx - 6, ly - 54);
+        ctx.lineTo(lx + 6, ly - 54);
+        ctx.lineTo(lx + 9, ly);
+        ctx.closePath();
+        ctx.fill();
+
+        // Red stripes
+        ctx.fillStyle = state.theme === 'night' ? '#991b1b' : '#ef4444';
+        ctx.fillRect(lx - 7.5, ly - 40, 15, 11);
+        ctx.fillRect(lx - 8.2, ly - 18, 16.4, 11);
+
+        // Lantern dome
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(lx - 5, ly - 63, 10, 9);
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(lx - 7, ly - 63);
+        ctx.lineTo(lx, ly - 72);
+        ctx.lineTo(lx + 7, ly - 63);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sweeping lighthouse light beam at night!
+        if (state.theme === 'night') {
+          const sweep = Math.sin(state.time * 0.9) * 0.22 - 0.08;
+          ctx.save();
+          ctx.translate(lx, ly - 59);
+          ctx.rotate(sweep);
+          const beamGrad = ctx.createLinearGradient(0, 0, 420, 0);
+          beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
+          beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, -2);
+          ctx.lineTo(420, -48);
+          ctx.lineTo(420, 48);
+          ctx.lineTo(0, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Three parallax ocean layers
+        const seaLayers = [
+          { y: 340, h: 42, color: pal.seaFar, spd: 0.14, amp: 3.5, freq: 0.018 },
+          { y: 372, h: 48, color: pal.seaMid, spd: 0.28, amp: 5.0, freq: 0.024 },
+          { y: 408, h: 66, color: pal.seaNear, spd: 0.48, amp: 6.2, freq: 0.03 }
+        ];
+
+        for (const layer of seaLayers) {
+          ctx.fillStyle = layer.color;
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          const scroll = state.worldDist * layer.spd;
+          for (let x = 0; x <= W + 24; x += 24) {
+            const wy = layer.y + Math.sin((x + scroll) * layer.freq + state.time * 1.8) * layer.amp;
+            ctx.lineTo(x, wy);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fill();
+
+          // Sparkling foam crests
+          ctx.strokeStyle = pal.foam;
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 7; i++) {
+            const wx = (((i * 190 - scroll * 1.15) % (W + 160)) + (W + 160)) % (W + 160) - 80;
+            const wy = layer.y + 12 + (i % 2) * 8;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx + 18, wy - 3, wx + 36, wy);
+            ctx.stroke();
+          }
+        }
+
+        // Sunset shimmering reflection column on sea
+        if (state.theme === 'sunset') {
+          for (let i = 0; i < 11; i++) {
+            const ry = 346 + i * 10.5;
+            const rw = 26 + i * 7 + Math.sin(state.time * 4 + i) * 10;
+            ctx.fillStyle = `rgba(255, 208, 125, ${0.42 - i * 0.028})`;
+            ctx.beginPath();
+            ctx.roundRect(830 - rw * 0.5, ry, rw, 4, 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function drawBoardwalkEnvironment(pal) {
+        // Distant sailboat on ocean
+        const boatX = ((820 - state.worldDist * 0.09) % (W + 260) + (W + 260)) % (W + 260) - 130;
+        const boatY = 348 + Math.sin(state.time * 2.1) * 2;
+        ctx.save();
+        ctx.translate(boatX, boatY);
+        ctx.fillStyle = state.theme === 'night' ? '#94a3b8' : '#fffdf7';
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(14, -4);
+        ctx.lineTo(0, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-2, -23);
+        ctx.lineTo(-12, -4);
+        ctx.lineTo(-2, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = state.theme === 'sunset' ? '#451a2b' : '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(-15, -2);
+        ctx.lineTo(17, -2);
+        ctx.lineTo(12, 4);
+        ctx.lineTo(-11, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Wooden seaside railing posts scrolling in mid-foreground
+        const postSpacing = 148;
+        const railOffset = state.worldDist % postSpacing;
+
+        // Horizontal wooden/painted boardwalk rails
+        ctx.fillStyle = pal.railShadow;
+        ctx.fillRect(0, 442, W, 7);
+        ctx.fillStyle = pal.rail;
+        ctx.fillRect(0, 439, W, 6);
+
+        ctx.fillStyle = pal.railShadow;
+        ctx.fillRect(0, 468, W, 5);
+        ctx.fillStyle = pal.rail;
+        ctx.fillRect(0, 466, W, 5);
+
+        for (let x = -railOffset; x < W + postSpacing; x += postSpacing) {
+          ctx.fillStyle = pal.railShadow;
+          ctx.fillRect(x + 4, 428, 12, 62);
+          ctx.fillStyle = pal.rail;
+          ctx.fillRect(x, 428, 10, 62);
+          // Cute rounded post cap
+          ctx.beginPath();
+          ctx.arc(x + 6, 428, 7, Math.PI, 0);
+          ctx.fill();
+        }
+
+        // Cute wooden milestone sign scrolling past occasionally
+        const signPeriod = 1350;
+        const signX = ((1050 - (state.worldDist % signPeriod)) + signPeriod) % signPeriod - 120;
+        if (signX > -120 && signX < W + 120) {
+          ctx.save();
+          ctx.translate(signX, 486);
+          ctx.fillStyle = '#6b4423';
+          ctx.fillRect(-4, -84, 8, 84);
+          ctx.fillStyle = state.theme === 'night' ? '#334155' : '#fef3c7';
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-48, -78, 96, 30, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = state.theme === 'night' ? '#e2e8f0' : '#78350f';
+          ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🐟 鲜鱼码头 →', 0, -59);
+          ctx.restore();
+        }
+
+        // Main Boardwalk Deck Surface (GROUND_Y = 504 down to H = 620)
+        const deckGrad = ctx.createLinearGradient(0, 486, 0, H);
+        deckGrad.addColorStop(0, pal.boardTop);
+        deckGrad.addColorStop(0.24, pal.boardTop);
+        deckGrad.addColorStop(1, pal.boardSide);
+        ctx.fillStyle = deckGrad;
+        ctx.fillRect(0, 486, W, H - 486);
+
+        // Top curb highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(0, 486, W, 3);
+
+        // Perspective wooden boardwalk plank seams scrolling at exact ground speed!
+        const plankW = 64;
+        const plankOffset = state.worldDist % plankW;
+        ctx.strokeStyle = pal.plankLine;
+        ctx.lineWidth = 2;
+        for (let x = -plankOffset; x < W + plankW; x += plankW) {
+          ctx.beginPath();
+          ctx.moveTo(x, 486);
+          ctx.lineTo(x - 36, H);
+          ctx.stroke();
+
+          // Tiny brass deck nail heads
+          ctx.fillStyle = pal.plankLine;
+          ctx.beginPath();
+          ctx.arc(x + 14, 496, 1.8, 0, Math.PI * 2);
+          ctx.arc(x - 14, H - 14, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawShadowOnBoardwalk(bikeX) {
+        ctx.save();
+        ctx.fillStyle = state.theme === 'night' ? 'rgba(4, 9, 18, 0.45)' : 'rgba(62, 37, 16, 0.24)';
+        // Rear tire & frame shadow
+        ctx.beginPath();
+        ctx.ellipse(bikeX - 6, GROUND_Y + 4, 178, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHeadlampBeam(bikeX) {
+        ctx.save();
+        ctx.translate(bikeX, GROUND_Y);
+        ctx.translate(RIG.HR.x, RIG.HR.y);
+        ctx.rotate(state.wheelieAngle);
+        ctx.translate(-RIG.HR.x, -RIG.HR.y);
+
+        const lx = RIG.HTB.x + 12;
+        const ly = RIG.HTB.y - 8;
+        const beam = ctx.createLinearGradient(lx, ly, lx + 340, ly + 170);
+        beam.addColorStop(0, 'rgba(254, 240, 138, 0.52)');
+        beam.addColorStop(0.55, 'rgba(254, 240, 138, 0.16)');
+        beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 360, ly + 85);
+        ctx.lineTo(lx + 320, ly + 178);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 9. COMPLETE PELICAN + BICYCLE LAYERED VECTOR RIG
+      // =========================================================================
+      function drawPelicanAndBicycleRig() {
+        const pelvisBob = getPelvisBob();
+        const sprint = state.sprintBlend;
+        const coast = state.coastBlend;
+
+        // Compute both pedal positions in local bike coordinates
+        const nearPedal = {
+          x: RIG.BB.x + RIG.crankR * Math.cos(state.crankAngle),
+          y: RIG.BB.y + RIG.crankR * Math.sin(state.crankAngle)
+        };
+        const farPedal = {
+          x: RIG.BB.x + RIG.crankR * Math.cos(state.crankAngle + Math.PI),
+          y: RIG.BB.y + RIG.crankR * Math.sin(state.crankAngle + Math.PI)
+        };
+
+        // Joyful feet-up coasting target positions (legs stretched carefree forward past fork!)
+        const coastFootNear = { x: 86, y: -112 + Math.sin(state.time * 4) * 4 };
+        const coastFootFar = { x: 96, y: -120 + Math.sin(state.time * 4 + 0.6) * 4 };
+
+        const effNearFoot = {
+          x: nearPedal.x * (1 - coast) + coastFootNear.x * coast,
+          y: nearPedal.y * (1 - coast) + coastFootNear.y * coast
+        };
+        const effFarFoot = {
+          x: farPedal.x * (1 - coast) + coastFootFar.x * coast,
+          y: farPedal.y * (1 - coast) + coastFootFar.y * coast
+        };
+
+        const hipNear = { x: -45 + sprint * 5, y: -186 + pelvisBob };
+        const hipFar = { x: -39 + sprint * 5, y: -190 + pelvisBob };
+
+        // Foot pitch angle
+        const nearFootPitch = (0.16 * Math.cos(state.crankAngle)) * (1 - coast) + (-0.42) * coast;
+        const farFootPitch = (0.16 * Math.cos(state.crankAngle + Math.PI)) * (1 - coast) + (-0.42) * coast;
+
+        // Ankle target offset slightly behind & above pedal center so webbed toes rest across pedal!
+        const ankleNearTarget = {
+          x: effNearFoot.x - 8 * Math.cos(nearFootPitch) - 9 * Math.sin(nearFootPitch),
+          y: effNearFoot.y - 8 * Math.sin(nearFootPitch) + -9 * Math.cos(nearFootPitch)
+        };
+        const ankleFarTarget = {
+          x: effFarFoot.x - 8 * Math.cos(farFootPitch) - 9 * Math.sin(farFootPitch),
+          y: effFarFoot.y - 8 * Math.sin(farFootPitch) + -9 * Math.cos(farFootPitch)
+        };
+
+        // Solve 2-bone IK for both legs (forward-bending avian knee inside/below feather cuff!)
+        const ikFarLeg = solveIK(hipFar.x, hipFar.y, ankleFarTarget.x, ankleFarTarget.y, 76, 78, +1);
+        const ikNearLeg = solveIK(hipNear.x, hipNear.y, ankleNearTarget.x, ankleNearTarget.y, 78, 80, +1);
+
+        // Solve 2-bone IK for wings reaching to cruiser handlebars!
+        const shoulderFar = { x: -7 + sprint * 12, y: -232 + pelvisBob + sprint * 12 };
+        const shoulderNear = { x: -13 + sprint * 12, y: -226 + pelvisBob + sprint * 12 };
+
+        // Near wing flicks over to brass bell when ringing!
+        const bellFlick = state.bellRingTimer > 0 ? Math.sin((state.bellRingTimer / 0.55) * Math.PI) : 0;
+        const nearHandTarget = {
+          x: RIG.gripNear.x * (1 - bellFlick) + (RIG.bellPos.x - 3) * bellFlick,
+          y: RIG.gripNear.y * (1 - bellFlick) + (RIG.bellPos.y - 5) * bellFlick
+        };
+
+        const ikFarWing = solveIK(shoulderFar.x, shoulderFar.y, RIG.gripFar.x, RIG.gripFar.y, 46, 58, -1);
+        const ikNearWing = solveIK(shoulderNear.x, shoulderNear.y, nearHandTarget.x, nearHandTarget.y, 47, 59, -1);
+
+        // ---------------- PAINTER'S ALGORITHM Z-ORDER ----------------
+        // Layer 1: Far Wing, Far Crank & Far Pelican Leg
+        drawWing(shoulderFar, ikFarWing, true);
+        drawCrankAndPedal(farPedal, true);
+        drawPelicanLeg(hipFar, ikFarLeg, effFarFoot, farFootPitch, true);
+
+        // Layer 2: Bicycle Wheels, Fenders, Frame, Chainring, Basket & Far Handlebar
+        drawWheel(RIG.HR.x, RIG.HR.y);
+        drawWheel(RIG.HF.x, RIG.HF.y);
+        drawFenders();
+        drawFarHandlebar();
+        drawWickerBasketWithFish();
+        drawDiamondCruiserFrame();
+        drawDrivetrain();
+        drawLeatherSaddle();
+
+        // Layer 3: Pelican Plump Body, Tail, S-Neck, Head, Crest, Beak & Elastic Pouch
+        drawPelicanTorsoAndTail(pelvisBob, sprint);
+        drawPelicanNeckHeadAndPouch(pelvisBob, sprint);
+
+        // Layer 4: Near Crank, Near Pedal & Near Pelican Leg
+        drawCrankAndPedal(nearPedal, false);
+        drawPelicanLeg(hipNear, ikNearLeg, effNearFoot, nearFootPitch, false);
+
+        // Layer 5: Near Handlebar, Brass Bell & Near Wing Feathers Wrapped on Grip
+        drawNearHandlebarAndBell();
+        drawWing(shoulderNear, ikNearWing, false);
+
+        // Optional Layer 6: Educational IK & Physics Skeleton Overlay
+        if (state.showIK) {
+          drawIKDebugOverlay(hipNear, ikNearLeg, hipFar, ikFarLeg, shoulderNear, ikNearWing, nearPedal);
+        }
+      }
+
+      function drawWheel(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Spinning spokes (16 crisp stainless spokes)
+        ctx.save();
+        ctx.rotate(state.wheelAngle);
+        ctx.strokeStyle = state.theme === 'night' ? 'rgba(203, 213, 225, 0.52)' : 'rgba(226, 232, 240, 0.88)';
+        ctx.lineWidth = 1.45;
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a + 0.25) * 6, Math.sin(a + 0.25) * 6);
+          ctx.lineTo(Math.cos(a) * (RIG.rimR - 2), Math.sin(a) * (RIG.rimR - 2));
+          ctx.stroke();
+        }
+        // Valve stem / motion glint
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, RIG.rimR * 0.68, 0.2, 0.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, RIG.rimR * 0.68, Math.PI + 0.2, Math.PI + 0.85);
+        ctx.stroke();
+        ctx.restore();
+
+        // Metallic alloy rim
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, RIG.rimR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Cream vintage whitewall inner sidewall
+        ctx.strokeStyle = '#fef3c7';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, RIG.rimR + 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Charcoal cruiser rubber tire tread
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 6.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, RIG.wheelR - 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Center chrome hub
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(-1.5, -1.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawFenders() {
+        ctx.save();
+        ctx.lineCap = 'round';
+        // Rear seafoam cruiser fender
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(RIG.HR.x, RIG.HR.y, RIG.wheelR + 5, Math.PI * 0.96, Math.PI * 1.78);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(RIG.HR.x, RIG.HR.y, RIG.wheelR + 5, Math.PI * 0.97, Math.PI * 1.77);
+        ctx.stroke();
+
+        // Front seafoam cruiser fender
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(RIG.HF.x, RIG.HF.y, RIG.wheelR + 5, Math.PI * 1.06, Math.PI * 1.72);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(RIG.HF.x, RIG.HF.y, RIG.wheelR + 5, Math.PI * 1.07, Math.PI * 1.71);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDiamondCruiserFrame() {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const drawTube = (x1, y1, x2, y2, w, cx, cy) => {
+          // Dark teal outline/under-shadow
+          ctx.strokeStyle = '#0d5c63';
+          ctx.lineWidth = w + 3.2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy, x2, y2);
+          else ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Main turquoise-teal enamel paint
+          ctx.strokeStyle = '#14b8a6';
+          ctx.lineWidth = w;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy, x2, y2);
+          else ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // Top specular enamel highlight
+          ctx.strokeStyle = '#99f6e4';
+          ctx.lineWidth = w * 0.26;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1 - 1.2);
+          if (cx !== undefined) ctx.quadraticCurveTo(cx, cy - 1.2, x2, y2 - 1.2);
+          else ctx.lineTo(x2, y2 - 1.2);
+          ctx.stroke();
+        };
+
+        // Chrome seatpost & gooseneck stem first
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(RIG.ST.x, RIG.ST.y);
+        ctx.lineTo(RIG.saddle.x, RIG.saddle.y + 3);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(RIG.HTT.x, RIG.HTT.y);
+        ctx.lineTo(66, -197);
+        ctx.lineTo(75, -199);
+        ctx.stroke();
+
+        // Rear triangle: Chain stay & Seat stay
+        drawTube(RIG.HR.x, RIG.HR.y, RIG.BB.x, RIG.BB.y, 6.2);
+        drawTube(RIG.HR.x, RIG.HR.y, RIG.ST.x, RIG.ST.y, 5.6);
+
+        // Seat tube
+        drawTube(RIG.BB.x, RIG.BB.y, RIG.ST.x, RIG.ST.y, 8.0);
+
+        // Curved cruiser Down tube
+        drawTube(RIG.BB.x, RIG.BB.y, RIG.HTB.x, RIG.HTB.y, 8.4, 42, -92);
+
+        // Arched vintage Cruiser Top tube + inner gusset bar
+        drawTube(RIG.ST.x + 4, RIG.ST.y + 14, RIG.HTT.x + 3, RIG.HTT.y + 16, 5.5, 18, -142);
+        drawTube(RIG.ST.x, RIG.ST.y, RIG.HTT.x + 1, RIG.HTT.y + 6, 7.8, 16, -173);
+
+        // Front Fork with graceful forward rake near axle
+        drawTube(RIG.HTB.x, RIG.HTB.y, RIG.HF.x, RIG.HF.y, 7.0, 96, -98);
+
+        // Head tube with cream vintage headbadge
+        drawTube(RIG.HTB.x, RIG.HTB.y, RIG.HTT.x, RIG.HTT.y, 10.2);
+
+        // Vintage brass dynamo headlamp on fork crown
+        ctx.save();
+        ctx.translate(RIG.HTB.x + 8, RIG.HTB.y - 8);
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 7, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = state.theme === 'night' ? '#fef08a' : '#e0f2fe';
+        ctx.beginPath();
+        ctx.ellipse(6, 1, 3.5, 6, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Rear axle brass nut
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(RIG.HR.x, RIG.HR.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(RIG.HF.x, RIG.HF.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawDrivetrain() {
+        ctx.save();
+        const R1 = 19; // Front chainring radius
+        const R2 = 9;  // Rear cog radius
+
+        // Rear sprocket
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(RIG.HR.x, RIG.HR.y, R2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Upper and lower taut chain runs with synchronized marching links!
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([4.5, 3.5]);
+        ctx.lineDashOffset = -(state.crankAngle * R1);
+        ctx.beginPath();
+        ctx.moveTo(RIG.HR.x, RIG.HR.y - R2);
+        ctx.lineTo(RIG.BB.x, RIG.BB.y - R1);
+        ctx.moveTo(RIG.BB.x, RIG.BB.y + R1);
+        ctx.lineTo(RIG.HR.x, RIG.HR.y + R2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Machined alloy front chainring rotating with cranks
+        ctx.save();
+        ctx.translate(RIG.BB.x, RIG.BB.y);
+        ctx.rotate(state.crankAngle);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, R1 - 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 5-star chainring spokes
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3.2;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * (R1 - 2), Math.sin(a) * (R1 - 2));
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawCrankAndPedal(pedalPos, isFar) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        // Chrome crank arm
+        ctx.strokeStyle = isFar ? '#64748b' : '#e2e8f0';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(RIG.BB.x, RIG.BB.y);
+        ctx.lineTo(pedalPos.x, pedalPos.y);
+        ctx.stroke();
+
+        // Horizontal rubber/metal vintage platform pedal
+        ctx.fillStyle = isFar ? '#1e293b' : '#334155';
+        ctx.strokeStyle = isFar ? '#475569' : '#94a3b8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(pedalPos.x - 13, pedalPos.y - 4.5, 26, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Amber pedal reflector!
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(pedalPos.x - 5, pedalPos.y - 1.5, 10, 3);
+        ctx.restore();
+      }
+
+      function drawLeatherSaddle() {
+        ctx.save();
+        const sx = RIG.saddle.x;
+        const sy = RIG.saddle.y;
+
+        // Chrome saddle coil springs
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(sx - 13, sy + 5, 4.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Honey-brown stitched leather saddle
+        const grad = ctx.createLinearGradient(sx - 24, sy - 8, sx + 22, sy + 6);
+        grad.addColorStop(0, '#b45309');
+        grad.addColorStop(0.5, '#92400e');
+        grad.addColorStop(1, '#78350f');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(sx - 23, sy - 4);
+        ctx.quadraticCurveTo(sx - 8, sy - 10, sx + 22, sy - 3);
+        ctx.quadraticCurveTo(sx + 26, sy + 2, sx + 16, sy + 3);
+        ctx.quadraticCurveTo(sx - 6, sy + 2, sx - 20, sy + 5);
+        ctx.quadraticCurveTo(sx - 26, sy + 2, sx - 23, sy - 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Brass rivets
+        ctx.fillStyle = '#fcd34d';
+        ctx.beginPath();
+        ctx.arc(sx - 18, sy, 1.5, 0, Math.PI * 2);
+        ctx.arc(sx - 14, sy + 1, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFarHandlebar() {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 5.2;
+        ctx.beginPath();
+        ctx.moveTo(74, -199);
+        ctx.quadraticCurveTo(64, -208, RIG.gripFar.x, RIG.gripFar.y);
+        ctx.stroke();
+
+        // Cork grip
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 8.5;
+        ctx.beginPath();
+        ctx.moveTo(RIG.gripFar.x + 10, RIG.gripFar.y - 1);
+        ctx.lineTo(RIG.gripFar.x - 5, RIG.gripFar.y + 1);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawNearHandlebarAndBell() {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 5.8;
+        ctx.beginPath();
+        ctx.moveTo(75, -199);
+        ctx.quadraticCurveTo(58, -197, RIG.gripNear.x, RIG.gripNear.y);
+        ctx.stroke();
+
+        // Stitched honey-cork grip
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 9.5;
+        ctx.beginPath();
+        ctx.moveTo(RIG.gripNear.x + 11, RIG.gripNear.y - 1);
+        ctx.lineTo(RIG.gripNear.x - 6, RIG.gripNear.y + 1);
+        ctx.stroke();
+
+        // Shiny brass bicycle bell (vibrates when rung!)
+        const shake = state.bellRingTimer > 0 ? Math.sin(state.time * 90) * 2.2 : 0;
+        ctx.save();
+        ctx.translate(RIG.bellPos.x + shake, RIG.bellPos.y);
+        const bellGrad = ctx.createRadialGradient(-2, -4, 1, 0, -2, 9);
+        bellGrad.addColorStop(0, '#fef08a');
+        bellGrad.addColorStop(0.55, '#f59e0b');
+        bellGrad.addColorStop(1, '#b45309');
+        ctx.fillStyle = bellGrad;
+        ctx.beginPath();
+        ctx.arc(0, -3, 7.5, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-7.5, -3, 15, 2.5);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawWickerBasketWithFish() {
+        ctx.save();
+        const bx = 81;
+        const by = -194;
+        const bw = 38;
+        const bh = 36;
+
+        // Leather straps tying basket to head tube
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(74, -184);
+        ctx.lineTo(bx + 3, -184);
+        ctx.moveTo(78, -165);
+        ctx.lineTo(bx + 3, -165);
+        ctx.stroke();
+
+        // Two shiny silver-blue fish peeking cheerfully out of the wicker basket!
+        const bounce = Math.sin(2 * state.crankAngle) * 1.8;
+        const drawBasketFish = (fx, fy, rot, tint) => {
+          ctx.save();
+          ctx.translate(fx, fy + bounce);
+          ctx.rotate(rot);
+          // Tail fin sticking up or head sticking out
+          ctx.fillStyle = tint;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-11, 0);
+          ctx.lineTo(-18, -5.5);
+          ctx.lineTo(-16, 0);
+          ctx.lineTo(-18, 5.5);
+          ctx.closePath();
+          ctx.fill();
+          // Fish eye
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(6.5, -1.2, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(7, -1.2, 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawBasketFish(bx + 15, by + 1, -1.05, '#38bdf8');
+        drawBasketFish(bx + 27, by + 3, -0.78, '#60a5fa');
+
+        // Woven rattan wicker basket trapezoid
+        const rattanGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        rattanGrad.addColorStop(0, '#eab308');
+        rattanGrad.addColorStop(0.5, '#ca8a04');
+        rattanGrad.addColorStop(1, '#a16207');
+        ctx.fillStyle = rattanGrad;
+        ctx.strokeStyle = '#854d0e';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(bx, by + 4);
+        ctx.lineTo(bx + bw, by + 4);
+        ctx.lineTo(bx + bw - 6, by + bh);
+        ctx.lineTo(bx + 4, by + bh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Woven wicker cross-hatch texture
+        ctx.strokeStyle = 'rgba(113, 63, 18, 0.42)';
+        ctx.lineWidth = 1.4;
+        for (let r = 1; r <= 3; r++) {
+          const y = by + 4 + r * 8;
+          ctx.beginPath();
+          ctx.moveTo(bx + r, y);
+          ctx.lineTo(bx + bw - r * 1.4, y);
+          ctx.stroke();
+        }
+        for (let c = 1; c <= 4; c++) {
+          const x = bx + c * 7.5;
+          ctx.beginPath();
+          ctx.moveTo(x, by + 4);
+          ctx.lineTo(x - 1, by + bh);
+          ctx.stroke();
+        }
+
+        // Top braided basket rim
+        ctx.fillStyle = '#d97706';
+        ctx.strokeStyle = '#78350f';
+        ctx.beginPath();
+        ctx.roundRect(bx - 2, by + 1, bw + 4, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 10. THE STAR: ANATOMICALLY & ARTISTICALLY SCULPTED PELICAN
+      // =========================================================================
+      function drawPelicanLeg(hip, ik, footCenter, footPitch, isFar) {
+        ctx.save();
+        const orangeMain = isFar ? '#d96b12' : '#f97316';
+        const orangeLight = isFar ? '#ea8c34' : '#fdba74';
+        const orangeDark = isFar ? '#9a3412' : '#c2410c';
+
+        // Lower scaly orange bird leg (Knee -> Ankle)
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = orangeDark;
+        ctx.lineWidth = 9.5;
+        ctx.beginPath();
+        ctx.moveTo(ik.jx, ik.jy);
+        ctx.lineTo(ik.tx, ik.ty);
+        ctx.stroke();
+
+        ctx.strokeStyle = orangeMain;
+        ctx.lineWidth = 7.0;
+        ctx.beginPath();
+        ctx.moveTo(ik.jx, ik.jy);
+        ctx.lineTo(ik.tx, ik.ty);
+        ctx.stroke();
+
+        // Upper thigh: orange shank lower third + fluffy white feathered drumstick upper two-thirds!
+        const cuffX = hip.x + (ik.jx - hip.x) * 0.68;
+        const cuffY = hip.y + (ik.jy - hip.y) * 0.68;
+
+        ctx.strokeStyle = orangeDark;
+        ctx.lineWidth = 10.2;
+        ctx.beginPath();
+        ctx.moveTo(cuffX, cuffY);
+        ctx.lineTo(ik.jx, ik.jy);
+        ctx.stroke();
+
+        ctx.strokeStyle = orangeMain;
+        ctx.lineWidth = 7.6;
+        ctx.beginPath();
+        ctx.moveTo(cuffX, cuffY);
+        ctx.lineTo(ik.jx, ik.jy);
+        ctx.stroke();
+
+        // Rounded scaly knee cap highlight
+        ctx.fillStyle = orangeLight;
+        ctx.beginPath();
+        ctx.arc(ik.jx, ik.jy, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fluffy feathered drumstick cuff from Hip -> Cuff
+        const thighAngle = Math.atan2(cuffY - hip.y, cuffX - hip.x);
+        const thighLen = Math.hypot(cuffX - hip.x, cuffY - hip.y);
+        ctx.save();
+        ctx.translate(hip.x, hip.y);
+        ctx.rotate(thighAngle);
+        ctx.fillStyle = isFar ? '#cbd5e1' : '#f8fafc';
+        ctx.strokeStyle = isFar ? '#94a3b8' : '#cbd5e1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.quadraticCurveTo(thighLen * 0.6, -15, thighLen + 3, -8);
+        // Ruffled feather notches at cuff!
+        ctx.lineTo(thighLen - 1, -3);
+        ctx.lineTo(thighLen + 4, 0);
+        ctx.lineTo(thighLen - 1, 4);
+        ctx.lineTo(thighLen + 2, 8);
+        ctx.quadraticCurveTo(thighLen * 0.55, 14, 0, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Broad iconic orange WEBBED PELICAN FOOT resting squarely on top of pedal!
+        ctx.save();
+        ctx.translate(footCenter.x, footCenter.y - 4);
+        ctx.rotate(footPitch);
+
+        // Translucent webbed membrane fan between toes
+        ctx.fillStyle = isFar ? 'rgba(217, 107, 18, 0.88)' : 'rgba(251, 146, 60, 0.92)';
+        ctx.strokeStyle = orangeDark;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-10, -4); // Heel/ankle root
+        ctx.lineTo(18, -3);  // Outer long toe
+        ctx.quadraticCurveTo(15, 2, 20, 4); // Middle webbed toe curving slightly over front of pedal!
+        ctx.quadraticCurveTo(12, 5, 13, 7); // Inner webbed toe
+        ctx.lineTo(-10, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Distinct toe ridge lines & tiny hind hallux toe gripping rear of pedal
+        ctx.strokeStyle = orangeLight;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-9, -3);
+        ctx.lineTo(17, -2);
+        ctx.moveTo(-9, -2);
+        ctx.lineTo(18, 3);
+        ctx.stroke();
+
+        // Hind grip toe
+        ctx.strokeStyle = orangeMain;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-9, -2);
+        ctx.lineTo(-15, 2);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawPelicanTorsoAndTail(pelvisBob, sprint) {
+        ctx.save();
+        ctx.translate(-34 + sprint * 8, -210 + pelvisBob + sprint * 8);
+        // Lean forward aerodynamically during sprint!
+        ctx.rotate(0.14 + sprint * 0.16);
+
+        // Tail feathers (layered ivory + charcoal-slate tips fluttering in breeze!)
+        const tailFlutter = Math.sin(state.time * 12) * (1.5 + state.effectiveSpeed * 1.5);
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.translate(-46, 2 + i * 4);
+          ctx.rotate((-0.18 + i * 0.14) + tailFlutter * 0.015);
+          // Charcoal-slate tip
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.ellipse(-18, 0, 18, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // White upper tail covert
+          ctx.fillStyle = '#f1f5f9';
+          ctx.beginPath();
+          ctx.ellipse(-8, 0, 14, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Plump sculpted teardrop body plumage
+        const bodyGrad = ctx.createLinearGradient(0, -34, -8, 36);
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.62, '#f8fafc');
+        bodyGrad.addColorStop(1, '#cbd5e1');
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.8;
+
+        ctx.beginPath();
+        ctx.moveTo(48, -14); // Proud chest front
+        ctx.bezierCurveTo(56, 16, 22, 36, -16, 33); // Soft rounded belly resting over saddle
+        ctx.bezierCurveTo(-46, 30, -58, 12, -54, -6); // Rump
+        ctx.bezierCurveTo(-46, -28, 6, -38, 36, -26); // Smooth upper back arch
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm sunset/sunlight rim highlight along back
+        if (state.theme === 'sunset') {
+          ctx.strokeStyle = 'rgba(253, 186, 116, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-48, -9);
+          ctx.quadraticCurveTo(-8, -34, 34, -24);
+          ctx.stroke();
+        }
+
+        // Subtle fluffy belly feather scallop accents
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(-6, 14, 14, 0.25, 1.35);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(14, 8, 12, 0.3, 1.4);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawWing(shoulder, ik, isFar) {
+        ctx.save();
+        const elbow = { x: ik.jx, y: ik.jy };
+        const hand = { x: ik.tx, y: ik.ty };
+
+        // Upper wing & layered covert plumage (Shoulder -> Elbow -> Hand)
+        const wingGrad = ctx.createLinearGradient(shoulder.x, shoulder.y, elbow.x, hand.y + 16);
+        if (isFar) {
+          wingGrad.addColorStop(0, '#e2e8f0');
+          wingGrad.addColorStop(1, '#94a3b8');
+        } else {
+          wingGrad.addColorStop(0, '#ffffff');
+          wingGrad.addColorStop(0.7, '#f1f5f9');
+          wingGrad.addColorStop(1, '#cbd5e1');
+        }
+
+        // Dark charcoal primary flight feathers extending from forearm and curling around handlebar grip!
+        const foreAngle = Math.atan2(hand.y - elbow.y, hand.x - elbow.x);
+        ctx.save();
+        ctx.translate(hand.x, hand.y);
+        ctx.rotate(foreAngle);
+        for (let f = 0; f < 4; f++) {
+          ctx.fillStyle = isFar ? '#1e293b' : (f % 2 === 0 ? '#334155' : '#1e293b');
+          ctx.beginPath();
+          ctx.ellipse(-5 + f * 2.2, 2 + f * 3.1, 13 - f * 1.1, 3.6, 0.24 + f * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Main white feathered wing blade
+        ctx.fillStyle = wingGrad;
+        ctx.strokeStyle = isFar ? '#94a3b8' : '#cbd5e1';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(shoulder.x - 10, shoulder.y - 6);
+        // Smooth dorsal leading edge from shoulder to wrist/grip
+        ctx.quadraticCurveTo(
+          (shoulder.x + hand.x) * 0.5 + 8,
+          (shoulder.y + hand.y) * 0.5 - 10,
+          hand.x + 5,
+          hand.y - 4
+        );
+        // Curving around wrist back through layered secondary feathers to elbow
+        ctx.quadraticCurveTo(hand.x - 2, hand.y + 8, elbow.x + 12, elbow.y + 10);
+        ctx.quadraticCurveTo(elbow.x - 10, elbow.y + 10, elbow.x - 12, elbow.y - 3);
+        ctx.quadraticCurveTo(shoulder.x - 18, (shoulder.y + elbow.y) * 0.5, shoulder.x - 10, shoulder.y - 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Crisp secondary covert feather scalloping lines
+        if (!isFar) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 1.5;
+          for (let k = 0; k < 3; k++) {
+            const t = 0.28 + k * 0.22;
+            const fx = elbow.x + (hand.x - elbow.x) * t;
+            const fy = elbow.y + (hand.y - elbow.y) * t;
+            ctx.beginPath();
+            ctx.moveTo(fx - 10, fy - 5);
+            ctx.quadraticCurveTo(fx - 2, fy + 3, fx + 4, fy + 6);
+            ctx.stroke();
+          }
+        }
+
+        // Cute white wing-thumb (alula) resting on top of cork handlebar grip!
+        ctx.fillStyle = isFar ? '#cbd5e1' : '#ffffff';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(hand.x + 3, hand.y - 4, 8, 4, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawPelicanNeckHeadAndPouch(pelvisBob, sprint) {
+        ctx.save();
+        // Overlapping action: head bob lags pelvisBob slightly in phase!
+        const headBob = Math.sin(2 * state.crankAngle - 0.85) * 3.2 * (1 - state.coastBlend * 0.7);
+        const hx = 14 + sprint * 22;
+        const hy = -293 + headBob + sprint * 20;
+
+        const chestX = 0 + sprint * 9;
+        const chestY = -230 + pelvisBob + sprint * 10;
+
+        // S-Neck control points
+        const ctrlBackX = -22 + sprint * 8;
+        const ctrlBackY = -258 + pelvisBob * 0.8 + sprint * 12;
+
+        // Sculpted variable-width S-curved neck (filled contour!)
+        const neckGrad = ctx.createLinearGradient(ctrlBackX - 14, hy, chestX + 20, chestY);
+        neckGrad.addColorStop(0, '#ffffff');
+        neckGrad.addColorStop(0.65, '#f8fafc');
+        neckGrad.addColorStop(1, '#dbe4ee');
+
+        ctx.fillStyle = neckGrad;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        // Back (dorsal) contour of S-neck
+        ctx.moveTo(chestX - 15, chestY - 2);
+        ctx.bezierCurveTo(ctrlBackX - 16, ctrlBackY + 4, hx - 22, hy + 24, hx - 13, hy + 6);
+        // Across head base
+        ctx.lineTo(hx + 8, hy + 10);
+        // Front (ventral) contour of S-neck
+        ctx.bezierCurveTo(hx + 1, hy + 28, ctrlBackX + 10, ctrlBackY + 4, chestX + 16, chestY + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Traveling swallow lump sliding down S-neck after eating a fish!
+        if (state.swallowProgress >= 0) {
+          const u = state.swallowProgress;
+          const lx = (1 - u) * (1 - u) * (hx - 2) + 2 * (1 - u) * u * (ctrlBackX - 2) + u * u * chestX;
+          const ly = (1 - u) * (1 - u) * (hy + 14) + 2 * (1 - u) * u * (ctrlBackY + 4) + u * u * chestY;
+          ctx.fillStyle = '#f1f5f9';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.beginPath();
+          ctx.arc(lx, ly, 11 * Math.sin(u * Math.PI) + 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // ---------------- HEAD, CREST, MASSIVE BILL & ELASTIC POUCH ----------------
+        ctx.save();
+        ctx.translate(hx, hy);
+        const headPitch = -0.04 + sprint * 0.14 - state.jawOpen * 0.22;
+        ctx.rotate(headPitch);
+
+        // 3 Wispy backward-swept occipital crest feathers fluttering in the wind!
+        const crestWave = Math.sin(state.time * 14) * (2.2 + state.effectiveSpeed * 2);
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        [
+          { dx: -25, dy: -12 + crestWave * 0.5, cy: -16 },
+          { dx: -29, dy: -4 + crestWave * 0.7, cy: -9 },
+          { dx: -23, dy: 3 + crestWave * 0.6, cy: -2 }
+        ].forEach((c) => {
+          ctx.beginPath();
+          ctx.moveTo(-10, -8);
+          ctx.quadraticCurveTo(-18, c.cy, c.dx, c.dy);
+          ctx.quadraticCurveTo(-16, c.cy + 6, -8, -1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Lower mandible + ICONIC DEEP ELASTIC GULAR THROAT POUCH!
+        const jawLowerRot = state.jawOpen * 0.55;
+        ctx.save();
+        ctx.translate(8, 7);
+        ctx.rotate(jawLowerRot);
+
+        const pouchDepth = 31 + state.pouchY + state.pouchBulge * 23;
+        const billLen = 84;
+
+        const pouchGrad = ctx.createLinearGradient(12, -4, 36, pouchDepth + 6);
+        pouchGrad.addColorStop(0, '#fdba74');
+        pouchGrad.addColorStop(0.45, '#fb923c');
+        pouchGrad.addColorStop(0.85, '#f97316');
+        pouchGrad.addColorStop(1, '#ea580c');
+
+        ctx.fillStyle = pouchGrad;
+        ctx.strokeStyle = '#c2410c';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-8, 5); // Smoothly rooted into upper throat!
+        // Deep elastic belly curve of the pelican throat pouch
+        ctx.bezierCurveTo(
+          8, pouchDepth + 8,
+          56, pouchDepth + 6,
+          billLen - 3, 2
+        );
+        // Rim of lower mandible back to gape hinge
+        ctx.lineTo(0, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Translucent fish silhouette bulging inside pouch right after catching a fish!
+        if (state.pouchBulge > 0.18) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.48, state.pouchBulge * 0.55);
+          ctx.fillStyle = '#7c2d12';
+          ctx.translate(34, pouchDepth * 0.52);
+          ctx.rotate(0.12 + Math.sin(state.time * 28) * 0.14);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 14, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-13, 0);
+          ctx.lineTo(-20, -5);
+          ctx.lineTo(-20, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Delicate anatomical elastic pouch pleat highlights
+        ctx.strokeStyle = 'rgba(255, 237, 213, 0.45)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(4, 7);
+        ctx.quadraticCurveTo(32, pouchDepth * 0.72, billLen - 16, 3);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(10, 4);
+        ctx.quadraticCurveTo(36, pouchDepth * 0.42, billLen - 24, 2);
+        ctx.stroke();
+
+        // Inside mouth tongue/gape shadow when mouth opens wide to catch fish!
+        if (state.jawOpen > 0.08) {
+          ctx.fillStyle = '#be123c';
+          ctx.beginPath();
+          ctx.moveTo(0, -1);
+          ctx.quadraticCurveTo(36, 7, billLen - 4, 2);
+          ctx.lineTo(0, -2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Rounded feathered Pelican Head Cranium (ivory white with warm golden crown wash)
+        const headGrad = ctx.createRadialGradient(2, -8, 3, 0, 0, 22);
+        headGrad.addColorStop(0, '#fef9c3');
+        headGrad.addColorStop(0.55, '#ffffff');
+        headGrad.addColorStop(1, '#e2e8f0');
+        ctx.fillStyle = headGrad;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 19.5, 17, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Upper Mandible (rotates upward when opening wide for flying fish!)
+        ctx.save();
+        ctx.translate(10, -5);
+        ctx.rotate(-state.jawOpen * 0.65);
+
+        const billGrad = ctx.createLinearGradient(0, -8, 82, 8);
+        billGrad.addColorStop(0, '#fde047');
+        billGrad.addColorStop(0.55, '#fb923c');
+        billGrad.addColorStop(1, '#f97316');
+
+        ctx.fillStyle = billGrad;
+        ctx.strokeStyle = '#c2410c';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-2, -6); // Forehead culmen bridge
+        ctx.quadraticCurveTo(42, -5, 80, 3);
+        // Signature pelican hooked coral-red nail at the tip of the upper bill!
+        ctx.quadraticCurveTo(85, 5, 83, 12);
+        ctx.quadraticCurveTo(79, 13, 77, 9);
+        // Tomium (cutting edge of upper mandible)
+        ctx.lineTo(-2, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Red-coral tip nail accent & nostril slit
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(80.5, 8.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(14, -1);
+        ctx.lineTo(22, 0);
+        ctx.stroke();
+
+        // Sleek ridge highlight along upper bill
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(4, -3.5);
+        ctx.quadraticCurveTo(42, -2.5, 76, 4);
+        ctx.stroke();
+        ctx.restore();
+
+        // Bare golden-peach pelican facial lore ring around the eye
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.ellipse(7, -3, 7.2, 6.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive Eye (Happy curved crescent when catching fish/ringing bell/wheelie, or lively glossy eye!)
+        if (state.happyTimer > 0) {
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(7, -1.5, 4.4, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+          // Rosy happy cheek blush
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(3, 4, 4.5, 2.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(7, -3, 4.3, 0, Math.PI * 2);
+          ctx.fill();
+          // Crisp white catchlights
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(8.4, -4.4, 1.6, 0, Math.PI * 2);
+          ctx.arc(5.5, -1.8, 0.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Determined aero eyebrow in Sprint mode!
+          if (sprint > 0.25) {
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(2, -9);
+            ctx.lineTo(13, -6);
+            ctx.stroke();
+          }
+        }
+
+        // Optional Accessory: Dashing Seaside Sailor Captain Cap!
+        if (state.wearHat) {
+          ctx.save();
+          ctx.translate(-1, -15);
+          ctx.rotate(-0.14);
+          // Navy band
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillRect(-13, -4, 26, 6);
+          // Crisp white sailor crown
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-13, -4);
+          ctx.lineTo(-17, -15);
+          ctx.quadraticCurveTo(0, -20, 18, -13);
+          ctx.lineTo(13, -4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Glossy dark visor bill
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.moveTo(6, -1);
+          ctx.quadraticCurveTo(22, -1, 23, 4);
+          ctx.quadraticCurveTo(13, 4, 4, 1);
+          ctx.closePath();
+          ctx.fill();
+          // Tiny gold anchor emblem
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(2, -10, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 11. VERLET CLOTH SCARF, FLYING FISH & PARTICLE EFFECTS
+      // =========================================================================
+      function drawVerletScarf() {
+        const nodes = state.scarfNodes;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Snug scarf collar loop around neck anchor
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x - 7, nodes[0].y - 3);
+        ctx.lineTo(nodes[0].x + 11, nodes[0].y + 4);
+        ctx.stroke();
+
+        // Flowing trailing ribbon shadow & main crimson silk body
+        ctx.strokeStyle = '#991b1b';
+        ctx.lineWidth = 10.5;
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x, nodes[0].y);
+        for (let i = 1; i < nodes.length - 1; i++) {
+          const xc = (nodes[i].x + nodes[i + 1].x) * 0.5;
+          const yc = (nodes[i].y + nodes[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, xc, yc);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+
+        // Gold stripe accent near scarf tail
+        const last = nodes[nodes.length - 1];
+        const prev = nodes[nodes.length - 2];
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawFlyingFish(bikeX) {
+        const tx = bikeX + 74 + state.sprintBlend * 14 + state.wheelieAngle * 42;
+        const ty = GROUND_Y - 287 + state.sprintBlend * 18 + state.wheelieAngle * 140;
+
+        for (const f of state.flyingFish) {
+          const u = Math.min(1, f.t / f.dur);
+          // Smooth parabolic arc from basket/click to pelican's gaping beak!
+          const x = f.sx + (tx - f.sx) * u;
+          const arcLift = Math.sin(u * Math.PI) * 135;
+          const y = f.sy + (ty - f.sy) * u - arcLift;
+
+          // Tangent angle along arc
+          const du = 0.02;
+          const nx = f.sx + (tx - f.sx) * (u + du);
+          const ny = f.sy + (ty - f.sy) * (u + du) - Math.sin((u + du) * Math.PI) * 135;
+          const ang = Math.atan2(ny - y, nx - x);
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(ang);
+
+          // Shiny mackerel body
+          ctx.fillStyle = f.hue;
+          ctx.strokeStyle = '#0369a1';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 15, 6.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Silver belly highlight
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath();
+          ctx.ellipse(1, 2, 11, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Forked tail fin
+          ctx.fillStyle = f.hue;
+          ctx.beginPath();
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(-22, -6.5);
+          ctx.lineTo(-19, 0);
+          ctx.lineTo(-22, 6.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Eye
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(9, -1.5, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(9.6, -1.5, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function drawEffectsAndParticles() {
+        // Golden concentric sound arcs from bicycle bell
+        for (const w of state.bellWaves) {
+          if (w.r <= 0) continue;
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 191, 36, ${Math.max(0, w.alpha).toFixed(2)})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, -Math.PI * 0.85, -Math.PI * 0.15);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const p of state.particles) {
+          const a = Math.max(0, Math.min(1, p.life));
+          ctx.save();
+          ctx.globalAlpha = a;
+          if (p.kind === 'dust') {
+            ctx.fillStyle = state.theme === 'night' ? 'rgba(148, 163, 184, 0.35)' : 'rgba(255, 248, 235, 0.55)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * (1.5 - a * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'drop') {
+            ctx.fillStyle = '#7dd3fc';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'note') {
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(p.text, p.x, p.y);
+          } else if (p.kind === 'heart') {
+            ctx.fillStyle = '#fb7185';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('♥', p.x, p.y);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawSprintSpeedLines(alpha) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.38).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 9; i++) {
+          const y = 140 + i * 38;
+          const x = ((W - ((state.time * 950 + i * 210) % (W + 240))));
+          const len = 55 + (i % 3) * 35;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + len, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawIKDebugOverlay(hipNear, ikNear, hipFar, ikFar, shNear, ikWing, nearPedal) {
+        ctx.save();
+        // Crank orbit circle
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(RIG.BB.x, RIG.BB.y, RIG.crankR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const drawChain = (p0, ik, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(ik.jx, ik.jy);
+          ctx.lineTo(ik.tx, ik.ty);
+          ctx.stroke();
+
+          [p0, { x: ik.jx, y: ik.jy }, { x: ik.tx, y: ik.ty }].forEach((pt) => {
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        };
+
+        drawChain(hipFar, ikFar, '#a78bfa');
+        drawChain(hipNear, ikNear, '#22d3ee');
+        drawChain(shNear, ikWing, '#4ade80');
+
+        // Pedal vector
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(nearPedal.x, nearPedal.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 12. UI BINDINGS, KEYBOARD SHORTCUTS & VIDEO/PNG EXPORTERS
+      // =========================================================================
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedVal = document.getElementById('speedVal');
+      const modeLabel = document.getElementById('modeLabel');
+
+      function setCruiseMode(mode) {
+        state.cruiseMode = mode;
+        document.querySelectorAll('[data-cruise]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cruise === mode);
+        });
+        const names = { normal: '悠闲巡航', sprint: '⚡ 破风冲刺', coast: '🌬️ 抬脚滑行' };
+        modeLabel.textContent = names[mode];
+      }
+
+      function setTheme(theme) {
+        state.theme = theme;
+        document.querySelectorAll('[data-theme]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.theme === theme);
+        });
+        const labels = { day: '晴朗海滨', sunset: '橘子海落日', night: '星夜灯塔' };
+        document.getElementById('timeLabel').textContent = labels[theme];
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? '⏸️ 暂停' : '▶️ 播放';
+      });
+
+      speedSlider.addEventListener('input', () => {
+        state.speedMult = parseFloat(speedSlider.value);
+        speedVal.textContent = `${state.speedMult.toFixed(2)}x`;
+      });
+
+      document.querySelectorAll('[data-cruise]').forEach((btn) => {
+        btn.addEventListener('click', () => setCruiseMode(btn.dataset.cruise));
+      });
+
+      document.querySelectorAll('[data-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+      });
+
+      document.getElementById('btnFeed').addEventListener('click', () => triggerFeedFish());
+      document.getElementById('btnBell').addEventListener('click', () => triggerBell());
+      document.getElementById('btnWheelie').addEventListener('click', () => triggerWheelie());
+
+      const btnScarf = document.getElementById('btnScarf');
+      btnScarf.classList.toggle('active', state.wearScarf);
+      btnScarf.addEventListener('click', () => {
+        state.wearScarf = !state.wearScarf;
+        btnScarf.classList.toggle('active', state.wearScarf);
+      });
+
+      const btnHat = document.getElementById('btnHat');
+      btnHat.addEventListener('click', () => {
+        state.wearHat = !state.wearHat;
+        btnHat.classList.toggle('active', state.wearHat);
+        showToast(state.wearHat ? '⚓ 戴上海滨船长帽！' : '🪶 恢复自然羽冠');
+      });
+
+      const btnIK = document.getElementById('btnIK');
+      btnIK.addEventListener('click', () => {
+        state.showIK = !state.showIK;
+        btnIK.classList.toggle('active', state.showIK);
+        showToast(state.showIK ? '📐 已开启双骨骼逆运动学透视' : '🎨 已隐藏骨骼辅助线');
+      });
+
+      const btnAudio = document.getElementById('btnAudio');
+      btnAudio.addEventListener('click', () => {
+        const on = Sound.toggle();
+        btnAudio.classList.toggle('active', on);
+        btnAudio.textContent = on ? '🔊 海风音效已开' : '🔇 开启海风音效';
+        if (on) Sound.playBell();
+      });
+
+      // Click anywhere on canvas stage to toss a fish from that spot!
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+        triggerFeedFish(cx, cy);
+      });
+
+      // Mouse wheel adjusts speed smoothly
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const next = Math.max(0, Math.min(2.4, state.speedMult - Math.sign(e.deltaY) * 0.1));
+        state.speedMult = Math.round(next * 20) / 20;
+        speedSlider.value = state.speedMult;
+        speedVal.textContent = `${state.speedMult.toFixed(2)}x`;
+      }, { passive: false });
+
+      // PNG Snapshot export
+      document.getElementById('btnSnap').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `pelican-bicycle-${state.theme}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('📸 高清 PNG 海报已导出！');
+      });
+
+      // WebM Video Recorder (records 5 seconds seamlessly!)
+      const btnRecord = document.getElementById('btnRecord');
+      let activeRecorder = null;
+      btnRecord.addEventListener('click', () => {
+        if (activeRecorder) return;
+        if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          showToast('当前浏览器不支持 MediaRecorder 视频录制');
+          return;
+        }
+        const stream = canvas.captureStream(60);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+        const chunks = [];
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+        activeRecorder = rec;
+        btnRecord.classList.add('active');
+        btnRecord.textContent = '⏺️ 录制中 (5s)...';
+        showToast('🎬 正在录制 5 秒高清骑行动画...');
+
+        rec.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        rec.onstop = () => {
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pelican-bicycle-${state.theme}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          activeRecorder = null;
+          btnRecord.classList.remove('active');
+          btnRecord.textContent = '🎬 录制视频';
+          showToast('✅ WebM 视频已保存！');
+        };
+        rec.start();
+        setTimeout(() => {
+          if (rec.state === 'recording') rec.stop();
+        }, 5000);
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const k = e.key.toLowerCase();
+        if (e.code === 'Space') {
+          e.preventDefault();
+          btnPlayPause.click();
+        } else if (k === 'f') {
+          triggerFeedFish();
+        } else if (k === 'b') {
+          triggerBell();
+        } else if (k === 'w') {
+          triggerWheelie();
+        } else if (k === 'c') {
+          setCruiseMode(state.cruiseMode === 'coast' ? 'normal' : 'coast');
+        } else if (k === 's') {
+          setCruiseMode(state.cruiseMode === 'sprint' ? 'normal' : 'sprint');
+        } else if (k === 'k') {
+          btnIK.click();
+        } else if (k === '1') {
+          setTheme('day');
+        } else if (k === '2') {
+          setTheme('sunset');
+        } else if (k === '3') {
+          setTheme('night');
+        }
+      });
+
+      // Expose deterministic frame-capture API for automated GIF / poster export & visual verification
+      window.__pelicanStudio = {
+        state,
+        setTheme,
+        setCruiseMode,
+        triggerFeedFish,
+        triggerBell,
+        triggerWheelie,
+        stepFrame(dt) {
+          update(dt);
+          render();
+        }
+      };
+
+      // =========================================================================
+      // 13. MAIN 60/120FPS ANIMATION LOOP
+      // =========================================================================
+      let lastTs = performance.now();
+      function frame(ts) {
+        const rawDt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        const dt = Math.min(rawDt, 0.05);
+        if (state.playing) {
+          update(dt);
+        }
+        render();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
